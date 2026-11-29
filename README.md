@@ -17,6 +17,27 @@ Student: Yafei ZHANG (ID 50064941)
 
 ---
 
+## 0. Quickstart (clone → train)
+
+Run these commands in order; each step prints its own verification.
+
+```bash
+git clone <this-repo-url> && cd PhysDual-Retinex
+conda create -n physdual python=3.12 -y && conda activate physdual
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu   # GPU: use /whl/cu121
+pip install -r requirements.txt
+python tests/test_smoke.py                               # 7 checks, no data needed
+python scripts/download_datasets.py --datasets lol_v1    # auto-download LOL-v1 (~300 MB)
+python scripts/prepare_datasets.py --data-root data      # verify layout + train/test leakage
+python train.py --config configs/base_lol_v1.yaml        # train (checkpoints/A3_lol_v1/)
+```
+
+> **Windows, if `conda activate` fails in your shell:** invoke the env's python
+> directly instead, e.g. `D:\Anaconda\SetupLocation\envs\physdual\python.exe train.py --config configs/base_lol_v1.yaml`.
+> Substitute that full path wherever the docs say `python`.
+
+---
+
 ## 1. Environment Setup
 
 ### Step 1 — Create a dedicated conda environment (run once)
@@ -127,7 +148,31 @@ The script reads the model architecture directly from the checkpoint, so
 
 ## 4. Data Preparation
 
-Place datasets under `data/` as follows:
+### Option A — automatic download (recommended)
+
+```bash
+python scripts/download_datasets.py                    # LOL-v1 + LOL-v2-real
+# or just the core dataset for the main experiment:
+python scripts/download_datasets.py --datasets lol_v1
+```
+
+Downloads from Google Drive (direct file IDs, no click-through needed),
+extracts, and arranges everything into the layout below automatically.
+Safe to re-run: already-downloaded datasets are skipped.
+
+### Option B — manual download
+
+Direct links (same files the script uses):
+
+| Dataset | Google Drive | Baidu Pan |
+|---|---|---|
+| LOL-v1 (official) | [file `157bjO1_cFuSd0HWDUuAmcHRJDVyWpOxB`](https://drive.google.com/file/d/157bjO1_cFuSd0HWDUuAmcHRJDVyWpOxB/view) | [pan](https://pan.baidu.com/s/1ABMrDjBTeHIJGlOFIeP1IQ) code: acp3 |
+| LOL-v2 real+syn (mirror) | [file `1Ou9EljYZW8o5dbDCf9R34FS8Pd8kEp2U`](https://drive.google.com/file/d/1Ou9EljYZW8o5dbDCf9R34FS8Pd8kEp2U/view) | [official source](https://github.com/flyywh/CVPR-2020-Semi-Low-Light): [pan](https://pan.baidu.com/s/1MNVwBVZI1ASglJwoZqj8MQ) code: odwa |
+
+Original pages: LOL-v1 <https://daooshee.github.io/BMVC2018website/> ·
+LOL-v2 <https://github.com/flyywh/CVPR-2020-Semi-Low-Light>
+
+After downloading, place datasets under `data/` as follows:
 ```
 data/
 ├── LOL-v1/
@@ -142,9 +187,7 @@ data/
     └── Test/Normal/
 ```
 
-Download links:
-- LOL-v1: https://daooshee.github.io/BMVC2018website/
-- LOL-v2: https://github.com/flyywh/CVPR-2020-Semi-Low-Light
+### Verify (both options)
 
 Then verify (checks structure, image counts, and train/test data leakage):
 ```bash

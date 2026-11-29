@@ -31,6 +31,9 @@ thop>=0.1.1          # FLOPs counter  (pip install thop)
 # ── Perceptual metric ──────────────────────────────────────────────────
 lpips>=0.1.4         # LPIPS distance (pip install lpips)
 
+# ── Dataset download ────────────────────────────────────────────────────
+gdown>=4.7.0         # robust Google Drive download for scripts/download_datasets.py
+
 # ── Optional / downstream eval ─────────────────────────────────────────
 # ultralytics>=8.0.0  # YOLOv8 downstream detection eval
 # einops>=0.6.0       # not currently used in core code
