@@ -1,0 +1,257 @@
+PhysDual-Retinex
+Physics-Guided Dual-Domain Noise-Aware Network for Low-Light Image Enhancement
+HKUST(GZ) ROAS 5800 — Assignment 3
+Student: Yafei ZHANG (ID 50064941)
+
+---
+
+Key Claims
+
+| Property | Value |
+
+| Parameters (A3 full) | 1.194 M |
+| FLOPs @ 256×256 | 14.48 GFLOPs |
+| Weight file size | ~4.8 MB (< 10 MB limit) |
+| Training datasets | LOL-v1 (485 pairs), LOL-v2-real (689 pairs) |
+| Submission file | 50064941-Yafei-ZHANG-HW3.zip |
+
+---
+
+1. Environment Setup
+
+Step 1 — Create a dedicated conda environment (run once)
+
+``bash
+conda create -n physdual python=3.12 -y
+conda activate physdual
+`
+
+> Windows note: if conda activate does not work in your shell, use the
+> full path to the Python executable directly (see Step 3 below).
+
+Step 2 — Install PyTorch
+
+CPU-only (this dev machine, no GPU):
+`bash
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+`
+
+GPU training (on the cluster — replace cu121 with your CUDA version):
+`bash
+Check your CUDA version first: nvcc --version
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+Other options: cu118, cu124
+`
+
+Step 3 — Install remaining dependencies
+
+`bash
+pip install PyYAML scipy scikit-image matplotlib tqdm thop lpips
+`
+
+Or, equivalently:
+`bash
+pip install -r requirements.txt
+(torch/torchvision must already be installed before running this)
+`
+
+Step 4 — Verify the environment
+
+`bash
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+`
+
+Expected on CPU dev machine: 2.15.0+cpu False
+Expected on GPU cluster: 2.x.x+cuXXX True
+
+---
+
+Running commands in this environment
+
+Option A — activate conda env first (recommended on Linux/macOS cluster):
+`bash
+conda activate physdual
+cd /path/to/PhysDual-Retinex
+python train.py --config configs/base_lol_v1.yaml
+`
+
+Option B — full Python path (Windows, no conda activate in shell):
+`bash
+cd C:\Users\Administrator\Desktop\ROAS5800\PhysDual-Retinex
+D:\Anaconda\SetupLocation\envs\physdual\python.exe train.py --config configs/base_lol_v1.yaml
+`
+
+> All commands in the rest of this README use python for brevity.
+> Substitute the full path above when needed on Windows.
+
+---
+
+2. Smoke Test (verify everything works before training)
+
+`bash
+python tests/test_smoke.py
+`
+
+Runs 7 checks (no real data needed, ~70 s on CPU / ~20 s on GPU):
+1. Model complexity (Params + FLOPs for A0–A4)
+2. Multi-resolution forward + backward (256², 400×600, 401×599)
+3. AMP/FFT safety with non-power-of-2 sizes
+4. 2-step synthetic training + checkpoint save + resume
+5. eval.py + infer.py end-to-end
+6. Architecture figure + LaTeX table export
+7. Syntax check across all .py files
+
+Expected output: All 7 smoke tests PASSED.
+
+---
+
+3. Quick Inference for TA
+
+`bash
+python infer.py \
+  --input   demo_images/ \
+  --weights checkpoints/best.pth \
+  --output  outputs/ \
+  --device  auto \
+  --save-phys
+`
+
+--device auto selects CUDA → MPS → CPU automatically.
+--save-phys saves additional physics visualisations (illumination map,
+noise confidence map, pre-illuminated image) alongside the enhanced output.
+
+The script reads the model architecture directly from the checkpoint, so
+no --config flag is needed when using an official release weight.
+
+---
+
+4. Data Preparation
+
+Place datasets under data/ as follows:
+`
+data/
+├── LOL-v1/
+│   ├── our485/low/    (485 training images)
+│   ├── our485/high/
+│   ├── eval15/low/    (15 test images)
+│   └── eval15/high/
+└── LOL-v2-real/
+    ├── Train/Low/     (689 training images)
+    ├── Train/Normal/
+    ├── Test/Low/      (100 test images)
+    └── Test/Normal/
+`
+
+Download links:
+- LOL-v1: https://daooshee.github.io/BMVC2018website/
+- LOL-v2: https://github.com/flyywh/CVPR-2020-Semi-Low-Light
+
+Then verify (checks structure, image counts, and train/test data leakage):
+`bash
+python scripts/prepare_datasets.py --data-root data
+`
+
+---
+
+5. Training
+
+Single GPU
+`bash
+CUDA_VISIBLE_DEVICES=0 python train.py --config configs/base_lol_v1.yaml
+or via helper script:
+bash scripts/run_train_single.sh --config configs/base_lol_v1.yaml --gpu 0
+`
+
+Multi-GPU DDP
+`bash
+bash scripts/run_train_ddp.sh --config configs/base_lol_v1.yaml --gpus 0,1
+internally runs: torchrun --nproc_per_node=2 train.py ...
+`
+
+Resume from checkpoint
+`bash
+python train.py \
+  --config configs/base_lol_v1.yaml \
+  --resume checkpoints/A3_lol_v1/latest.pth
+`
+
+---
+
+6. Evaluation
+
+`bash
+python eval.py \
+  --config  configs/base_lol_v1.yaml \
+  --weights checkpoints/A3_lol_v1/best.pth \
+  --save-images
+Outputs: results/A3_lol_v1/per_image.csv, summary.csv, images/
+`
+
+Evaluate all baselines under a unified protocol:
+`bash
+python scripts/eval_all_baselines.py --config configs/base_lol_v1.yaml
+Results -> results/baselines_unified.csv
+`
+
+---
+
+7. Ablation Studies
+
+Run all five ablation configs, automatically distributed across available GPUs:
+`bash
+bash scripts/run_ablations_queue.sh \
+  --gpus "0,1,2" \
+  --configs \
+    configs/ablation_A0_baseline.yaml \
+    configs/ablation_A1_noise.yaml \
+    configs/ablation_A2_freq.yaml \
+    configs/ablation_A3_full.yaml \
+    configs/ablation_A4_semi.yaml
+`
+
+With only 1 GPU, jobs queue automatically on GPU 0.
+
+---
+
+8. Export LaTeX Tables
+
+After collecting results CSVs, regenerate the table .tex files for Overleaf:
+`bash
+python scripts/export_latex_tables.py
+Writes: overleaf/tables/baselines_unified.tex
+        overleaf/tables/ablation_summary.tex
+`
+
+---
+
+9. Submission Packaging
+
+`bash
+python scripts/package_submission.py --output ../50064941-Yafei-ZHANG-HW3.zip
+`
+
+Excludes data/, __pycache__/, .git/, weights >10 MB.
+Verifies the zip by extracting to a temp directory and checking key files.
+
+---
+
+Directory Layout
+
+`
+PhysDual-Retinex/
+├── configs/          YAML experiment configs (8 files: base + A0–A4 ablations)
+├── models/           PhysDualRetinex + baselines (ZeroDCE, SCI, Retinexformer)
+├── losses/           PhysDualLoss (Charbonnier + freq + SSIM + noise + semi-sup)
+├── datasets/         PairedDataset (LOL-v1/v2) + UnpairedDataset
+├── utils/            metrics, visualise, dist (DDP), seed
+├── scripts/          training launchers, eval, table export, packaging
+├── tests/            test_smoke.py (7-item smoke test)
+├── overleaf/         main.tex (2-page CVPR paper) + references.bib + tables/
+├── train.py          training entry point
+├── eval.py           evaluation entry point
+├── infer.py          TA one-liner inference
+├── requirements.txt
+├── README.md         (this file)
+├── readme.txt        plain-text copy of this file
+└── TRAIN_GUIDE.md    step-by-step operational guide (for Yafei's own use)
+``

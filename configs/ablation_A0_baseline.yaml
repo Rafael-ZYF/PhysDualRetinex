@@ -1,0 +1,56 @@
+experiment:
+  name: "Ablation_A0_baseline"
+  output_dir: "checkpoints/ablation_A0"
+  seed: 42
+
+model:
+  channels_list: [32, 64, 96]
+  num_blocks: [2, 3, 4]
+  feat_channels: 32
+  phys_hidden: 24
+  use_noise_branch: false   # A0: no noise branch
+  use_fft_branch: false     # A0: no FFT
+  use_cdaf: false           # A0: no CDAF
+
+loss:
+  lambda_rec: 1.0
+  lambda_freq: 0.0          # off
+  lambda_amp: 0.0
+  lambda_complex: 0.0
+  lambda_ssim: 0.0          # off (pure L1 only)
+  lambda_noise: 0.0         # off
+  lambda_tv: 0.01
+  use_semi_sup: false
+  lambda_semi: 0.0
+  use_lpips: false
+  lambda_lpips: 0.0
+
+data:
+  dataset: lol_v1
+  root: data/LOL-v1
+  patch_size: 256
+  batch_size: 8
+  num_workers: 4
+  augment: true
+
+training:
+  epochs: 400
+  lr: 2.0e-4
+  min_lr: 1.0e-6
+  weight_decay: 1.0e-4
+  scheduler: cosine
+  warmup_epochs: 20
+  use_ema: true
+  ema_decay: 0.999
+  use_amp: true
+  amp_dtype: bfloat16
+  clip_grad: 0.5
+  save_every: 50
+  eval_every: 10
+  log_every: 50
+
+eval:
+  metrics: [psnr, ssim]
+  gt_mean: false
+  save_images: false
+  output_dir: "results/ablation_A0"

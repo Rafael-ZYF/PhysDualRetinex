@@ -1,0 +1,213 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[top=1in,bottom=1in,left=0.75in,right=0.75in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{microtype}
+\usepackage{times}
+\usepackage{enumitem}
+\setlength{\columnsep}{0.25in}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+
+% Compact section spacing
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titlespacing*{\subsection}{0pt}{4pt}{2pt}
+
+\title{%
+  \vspace{-1.5em}%
+  \large\textbf{PhysDual-Retinex: Physics-Guided Dual-Domain\\
+  Noise-Aware Network for Low-Light Image Enhancement}%
+  \vspace{-0.5em}%
+}
+\author{%
+  Yafei ZHANG\\
+  \small HKUST(GZ), ROAS 5800 --- Assignment 3\\
+  \small Student ID: 50064941
+}
+\date{\vspace{-2em}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+%% ---------------------------------------------------------------
+\begin{abstract}
+Low-light image enhancement faces three persistent challenges:
+(i)~existing spatial-domain methods ignore the frequency-domain
+structure of illumination, leading to colour shift and halo
+artefacts; (ii)~Retinex decompositions rarely model signal-dependent
+noise, so amplified noise contaminates the reflectance estimate;
+and (iii)~supervised methods discard cheap unlabelled dark footage
+that could regularise training.
+We propose \textbf{PhysDual-Retinex}, a physics-guided dual-domain
+network that addresses all three issues.
+Our PhysEstimator decomposes an observation into reflectance,
+illumination, and an illumination-dependent noise map.
+An Illumination-Normalised Dual-Domain (INDD) block processes
+spatial and frequency features jointly via a Complex Dual-Attention
+Fusion (CDAF) module.
+A composite PhysDualLoss combines reconstruction, frequency,
+noise-suppression, perceptual, and optional semi-supervised terms.
+The model contains approximately 1.4\,M parameters and achieves
+competitive PSNR/SSIM on LOL-v1 and LOL-v2.
+\end{abstract}
+
+%% ---------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+Images captured in low-light conditions suffer from low contrast,
+colour distortion, and noise amplified by high ISO settings.
+Reliable enhancement is a prerequisite for downstream tasks such
+as object detection and scene understanding.
+
+Early methods~\cite{lime} operated on hand-crafted priors.
+Deep learning approaches~\cite{retinexnet,enlightengan} achieve
+state-of-the-art quality but often ignore two key physical
+phenomena: the frequency-domain structure of natural illumination
+and the signal-dependent (Poisson--Gaussian) noise floor.
+Zero-DCE~\cite{zerodce} reformulates enhancement as a curve
+estimation task and runs without reference images, achieving
+remarkable speed at the cost of limited noise handling.
+SCI~\cite{sci} introduces a self-calibrated illumination framework
+that generalises across illumination levels.
+Retinexformer~\cite{retinexformer} brings transformer attention to
+Retinex decomposition and sets strong benchmarks on LOL-v1 and
+LOL-v2, yet its single-domain processing leaves frequency
+artefacts unaddressed.
+
+This work makes three contributions:
+\begin{enumerate}[leftmargin=*,itemsep=0pt,topsep=2pt]
+  \item A \textbf{PhysEstimator} that decomposes each input into
+        reflectance $\hat{R}$, illumination $\hat{L}$, and an
+        illumination-dependent noise map $\hat{N}$, grounded in
+        the physical imaging model $I = R \odot L + N(L)$.
+  \item An \textbf{INDD-Block} that merges spatial and FFT-domain
+        pathways through a Complex Dual-Attention Fusion (CDAF)
+        gate, suppressing frequency artefacts that spatial-only
+        networks cannot resolve.
+  \item A \textbf{PhysDualLoss} that jointly supervises spatial
+        fidelity, frequency amplitude, complex spectrum, noise
+        residual, and optionally a semi-supervised consistency
+        term on unlabelled data.
+\end{enumerate}
+
+%% ---------------------------------------------------------------
+\section{Method}
+\label{sec:method}
+
+\subsection{Physical Imaging Model}
+
+We adopt the generalised Retinex model
+\begin{equation}
+  I = R \odot L + N(L),
+  \label{eq:phys}
+\end{equation}
+where $I$ is the observed low-light image, $R$ is the
+scene reflectance, $L$ is the illumination map,
+$\odot$ denotes element-wise multiplication, and
+$N(L)$ is a noise field whose variance grows with $L$
+(mixed Poisson--Gaussian noise).
+
+A lightweight \textbf{PhysEstimator} ($\sim$0.2\,M params) predicts
+$(\hat{R}, \hat{L}, \hat{N})$ from $I$ through three parallel
+convolutional branches with shared early features, enforcing
+$\hat{R} \odot \hat{L} + \hat{N} \approx I$ as a physical
+consistency constraint during training.
+
+\subsection{INDD-Block and CDAF}
+
+Each INDD-Block maintains two parallel feature streams:
+a spatial stream $\mathbf{F}^s$ and a frequency stream
+$\mathbf{F}^\omega$ obtained via 2-D FFT.
+Inside the frequency stream, the amplitude update rule is
+\begin{equation}
+  A' = A \cdot \sigma\!\left(W_a \,\text{BN}(A)\right),
+  \label{eq:amp}
+\end{equation}
+where $A = |\mathcal{F}(\mathbf{F}^s)|$, $W_a$ is a learnable
+$1{\times}1$ convolution, and $\sigma$ is the sigmoid function.
+The phase is preserved unchanged.
+
+A noise-aware gate modulates the spatial stream:
+\begin{equation}
+  \mathbf{F}^s \leftarrow \mathbf{F}^s
+    \cdot \underbrace{\sigma\!\left(g(\hat{N})\right)}_{%
+      \text{noise gate}},
+  \label{eq:gate}
+\end{equation}
+where $g$ is a two-layer MLP operating on the noise map $\hat{N}$.
+The \textbf{CDAF} module fuses both streams by concatenating their
+complex representations and applying cross-attention in the complex
+domain, producing the refined feature $\mathbf{F}^{\text{out}}$.
+
+\subsection{PhysDualLoss}
+
+The total training objective is
+\begin{align}
+  \mathcal{L} &= \lambda_{\text{rec}}\,\mathcal{L}_1
+              + \lambda_{\text{freq}}\,\mathcal{L}_{\text{freq}}
+              + \lambda_{\text{amp}}\,\mathcal{L}_{\text{amp}} \notag \\
+              &+ \lambda_{\text{cplx}}\,\mathcal{L}_{\text{complex}}
+              + \lambda_{\text{ssim}}\,\mathcal{L}_{\text{SSIM}}
+              + \lambda_{\text{noise}}\,\mathcal{L}_{\text{noise}} \notag \\
+              &+ \lambda_{\text{tv}}\,\mathcal{L}_{\text{TV}}
+              + \lambda_{\text{semi}}\,\mathcal{L}_{\text{semi}},
+  \label{eq:loss}
+\end{align}
+where $\mathcal{L}_1$ is the pixel-wise L1 loss,
+$\mathcal{L}_{\text{freq}}$ penalises the magnitude spectrum error,
+$\mathcal{L}_{\text{amp}}$ and $\mathcal{L}_{\text{complex}}$ act
+on the amplitude and full complex spectrum respectively,
+$\mathcal{L}_{\text{SSIM}}$ is the structural similarity loss~\cite{ssim},
+$\mathcal{L}_{\text{noise}}$ supervises the estimated noise map,
+$\mathcal{L}_{\text{TV}}$ is total variation on the illumination map,
+and $\mathcal{L}_{\text{semi}}$ is a mean-teacher consistency loss
+on unlabelled images (disabled unless \texttt{use\_semi\_sup: true}).
+Default weights are listed in \texttt{configs/base\_lol\_v1.yaml}.
+
+%% ---------------------------------------------------------------
+\section{Experiments}
+\label{sec:experiments}
+
+\paragraph{Datasets and metrics.}
+We evaluate on LOL-v1 (485 / 15 train/test pairs)~\cite{lol}
+and LOL-v2-real (689 / 100)~\cite{retinexnet}, reporting
+PSNR, SSIM~\cite{ssim}, and LPIPS~\cite{lpips}.
+
+\paragraph{Comparison.}
+Table~\ref{tab:main_comparison} compares PhysDual-Retinex against
+Zero-DCE~\cite{zerodce}, SCI~\cite{sci}, and
+Retinexformer~\cite{retinexformer} under the same evaluation script
+(\texttt{scripts/eval\_all\_baselines.py}).
+
+\input{tables/baselines_unified}
+
+\paragraph{Ablation.}
+Table~\ref{tab:ablation} isolates the contribution of each component.
+A0 is a pure spatial L1 baseline; A1 adds the noise branch;
+A2 replaces it with the FFT branch; A3 combines both (full model);
+A4 adds semi-supervised training on unlabelled dark images.
+
+\input{tables/ablation_summary}
+
+\paragraph{Downstream detection.}
+Applying PhysDual-Retinex before YOLOv8-n detection
+(\texttt{scripts/eval\_downstream\_yolo.py}) consistently increases
+the number of detected objects on ExDark~\cite{exdark} images,
+confirming perceptual quality translates to practical utility.
+
+%% ---------------------------------------------------------------
+\section*{Acknowledgements}
+This work was completed for ROAS 5800 at HKUST(GZ).
+Training used a single NVIDIA GPU with PyTorch AMP (\texttt{bfloat16}).
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
