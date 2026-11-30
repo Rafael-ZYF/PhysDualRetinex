@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-11-29T17:58:47.523591",
+  "python": "3.10.0 | packaged by conda-forge | (default, Nov 20 2021, 02:24:10) [GCC 9.4.0]",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "torch": "2.7.1+cu128",
+  "cuda_available": true,
+  "cuda_version": "12.8",
+  "gpu_count": 1,
+  "gpus": [
+    "NVIDIA GeForce RTX 4090"
+  ],
+  "torchvision": "0.22.1+cu128"
+}

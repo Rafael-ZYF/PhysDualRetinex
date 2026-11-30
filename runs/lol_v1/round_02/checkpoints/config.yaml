@@ -1,0 +1,61 @@
+data:
+  augment: true
+  batch_size: 8
+  dataset: lol_v1
+  num_workers: 4
+  patch_size: 256
+  root: data/LOL-v1
+eval:
+  gt_mean: false
+  metrics:
+  - psnr
+  - ssim
+  - lpips
+  output_dir: runs/lol_v1/round_02/results
+  save_images: false
+experiment:
+  name: PhysDual_A3_lol_v1_round_02
+  output_dir: runs/lol_v1/round_02/checkpoints
+  seed: 43
+loss:
+  lambda_amp: 0.1
+  lambda_complex: 0.05
+  lambda_freq: 0.1
+  lambda_lpips: 0.1
+  lambda_noise: 0.05
+  lambda_rec: 1.0
+  lambda_semi: 0.03
+  lambda_ssim: 0.2
+  lambda_tv: 0.01
+  use_lpips: false
+  use_semi_sup: false
+model:
+  channels_list:
+  - 32
+  - 64
+  - 96
+  feat_channels: 32
+  ffn_expansion: 2.66
+  num_blocks:
+  - 2
+  - 3
+  - 4
+  phys_hidden: 24
+  use_cdaf: true
+  use_fft_branch: true
+  use_noise_branch: true
+training:
+  amp_dtype: bfloat16
+  clip_grad: 0.5
+  ema_decay: 0.999
+  epochs: 400
+  eval_every: 10
+  log_every: 50
+  lr: 0.0002
+  min_lr: 1.0e-06
+  save_every: 50
+  scheduler: cosine
+  use_amp: true
+  use_ema: true
+  warmup_epochs: 20
+  weight_decay: 0.0001

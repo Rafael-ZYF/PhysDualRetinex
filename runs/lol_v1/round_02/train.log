@@ -1,0 +1,109 @@
+Queued at 2026-11-30T01:55:10 ; waiting for >= 17000 MiB free GPU memory
+Waiting: 9566 MiB free at 2026-11-30T01:55:10
+Waiting: 9589 MiB free at 2026-11-30T02:05:11
+Waiting: 9565 MiB free at 2026-11-30T02:15:11
+Waiting: 10055 MiB free at 2026-11-30T02:25:12
+GPU free: 23809 MiB; launching training
+[rank 0] device=cuda:0  world_size=1
+/home/agilex/Desktop/zyf/PhysDualRetinex/train.py:254: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler    = GradScaler(enabled=(use_amp and amp_dtype == torch.float16))
+
+============================================================
+Experiment: PhysDual_A3_lol_v1_round_02
+Parameters: 1.194M
+Train samples: 485  |  Val samples: 15
+Training: 400 epochs x 60 steps
+AMP: True (torch.bfloat16)
+============================================================
+
+[Ep 0001/400]  total=0.8567  rec=0.4234  freq=2.1413  ssim=0.9802  noise=0.4627  tv=0.0016  semi=0.0000  lpips=0.0000  lr=1.02e-05  t=19.9s
+  Val  PSNR=6.36  SSIM=0.0163
+  [BEST] New best PSNR=6.36 -> saved best.pth
+  Val  PSNR=8.33  SSIM=0.0680
+  [BEST] New best PSNR=8.33 -> saved best.pth
+  Val  PSNR=13.35  SSIM=0.2847
+  [BEST] New best PSNR=13.35 -> saved best.pth
+  Val  PSNR=16.36  SSIM=0.6174
+  [BEST] New best PSNR=16.36 -> saved best.pth
+  Val  PSNR=18.34  SSIM=0.7421
+  [BEST] New best PSNR=18.34 -> saved best.pth
+[Ep 0051/400]  total=0.2190  rec=0.0944  freq=0.8856  ssim=0.1690  noise=0.0411  tv=0.0120  semi=0.0000  lpips=0.0000  lr=1.97e-04  t=18.0s
+  Val  PSNR=19.59  SSIM=0.7727
+  [BEST] New best PSNR=19.59 -> saved best.pth
+  Val  PSNR=20.01  SSIM=0.7890
+  [BEST] New best PSNR=20.01 -> saved best.pth
+  Val  PSNR=20.06  SSIM=0.7997
+  [BEST] New best PSNR=20.06 -> saved best.pth
+  Val  PSNR=20.25  SSIM=0.8097
+  [BEST] New best PSNR=20.25 -> saved best.pth
+  Val  PSNR=20.39  SSIM=0.8163
+  [BEST] New best PSNR=20.39 -> saved best.pth
+[Ep 0101/400]  total=0.1904  rec=0.0801  freq=0.8027  ssim=0.1404  noise=0.0358  tv=0.0129  semi=0.0000  lpips=0.0000  lr=1.79e-04  t=18.6s
+  Val  PSNR=20.45  SSIM=0.8203
+  [BEST] New best PSNR=20.45 -> saved best.pth
+  Val  PSNR=20.56  SSIM=0.8225
+  [BEST] New best PSNR=20.56 -> saved best.pth
+  Val  PSNR=20.64  SSIM=0.8242
+  [BEST] New best PSNR=20.64 -> saved best.pth
+  Val  PSNR=20.81  SSIM=0.8265
+  [BEST] New best PSNR=20.81 -> saved best.pth
+  Val  PSNR=20.84  SSIM=0.8263
+  [BEST] New best PSNR=20.84 -> saved best.pth
+[Ep 0151/400]  total=0.1741  rec=0.0694  freq=0.7715  ssim=0.1285  noise=0.0350  tv=0.0141  semi=0.0000  lpips=0.0000  lr=1.47e-04  t=18.2s
+  Val  PSNR=20.99  SSIM=0.8273
+  [BEST] New best PSNR=20.99 -> saved best.pth
+  Val  PSNR=21.02  SSIM=0.8280
+  [BEST] New best PSNR=21.02 -> saved best.pth
+  Val  PSNR=21.00  SSIM=0.8285
+  Val  PSNR=21.10  SSIM=0.8272
+  [BEST] New best PSNR=21.10 -> saved best.pth
+  Val  PSNR=21.20  SSIM=0.8272
+  [BEST] New best PSNR=21.20 -> saved best.pth
+[Ep 0201/400]  total=0.1599  rec=0.0591  freq=0.7521  ssim=0.1182  noise=0.0352  tv=0.0146  semi=0.0000  lpips=0.0000  lr=1.08e-04  t=18.3s
+  Val  PSNR=21.32  SSIM=0.8272
+  [BEST] New best PSNR=21.32 -> saved best.pth
+  Val  PSNR=21.45  SSIM=0.8277
+  [BEST] New best PSNR=21.45 -> saved best.pth
+  Val  PSNR=21.46  SSIM=0.8270
+  [BEST] New best PSNR=21.46 -> saved best.pth
+  Val  PSNR=21.69  SSIM=0.8303
+  [BEST] New best PSNR=21.69 -> saved best.pth
+  Val  PSNR=21.57  SSIM=0.8306
+[Ep 0251/400]  total=0.1469  rec=0.0509  freq=0.7208  ssim=0.1101  noise=0.0344  tv=0.0143  semi=0.0000  lpips=0.0000  lr=6.74e-05  t=17.8s
+  Val  PSNR=21.51  SSIM=0.8303
+  Val  PSNR=21.40  SSIM=0.8297
+  Val  PSNR=21.42  SSIM=0.8289
+  Val  PSNR=21.12  SSIM=0.8279
+  Val  PSNR=20.77  SSIM=0.8259
+[Ep 0301/400]  total=0.1400  rec=0.0450  freq=0.7206  ssim=0.1054  noise=0.0350  tv=0.0142  semi=0.0000  lpips=0.0000  lr=3.25e-05  t=14.9s
+  Val  PSNR=20.90  SSIM=0.8268
+  Val  PSNR=20.81  SSIM=0.8271
+  Val  PSNR=20.72  SSIM=0.8278
+  Val  PSNR=20.53  SSIM=0.8260
+  Val  PSNR=20.54  SSIM=0.8267
+[Ep 0351/400]  total=0.1384  rec=0.0428  freq=0.7261  ssim=0.1055  noise=0.0347  tv=0.0142  semi=0.0000  lpips=0.0000  lr=9.05e-06  t=14.9s
+  Val  PSNR=20.52  SSIM=0.8268
+  Val  PSNR=20.42  SSIM=0.8255
+  Val  PSNR=20.43  SSIM=0.8258
+  Val  PSNR=20.36  SSIM=0.8246
+  Val  PSNR=20.34  SSIM=0.8242
+
+Training complete. Best PSNR=21.69  checkpoints -> runs/lol_v1/round_02/checkpoints
+Generating training visualizations...
+Training curves: runs/lol_v1/round_02/results/training_curves.png (400 recorded epochs)
+Device: cuda
+Loaded weights: runs/lol_v1/round_02/checkpoints/best.pth  (missing=0, unexpected=0)
+Test set: 15 images
+LPIPS: unavailable (No module named 'lpips')
+Protocol: standard  (PSNR/SSIM, data_range=1.0)
+
+==================================================
+  PSNR  = 21.69 dB  (GT-mean: 26.11 dB)
+  SSIM  = 0.8303    (GT-mean: 0.8573)
+  Latency = 98.9 ms/image  on cuda
+==================================================
+  per_image.csv -> runs/lol_v1/round_02/results/per_image.csv
+  summary.csv   -> runs/lol_v1/round_02/results/summary.csv
+  images -> runs/lol_v1/round_02/results/images
+Comparison images: runs/lol_v1/round_02/results/images
+Second training exited with code 0

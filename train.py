@@ -9,7 +9,7 @@ Usage:
   Smoke test:  python train.py --config configs/ablation_A3_full.yaml --smoke-test
   Resume:      python train.py --config ... --resume checkpoints/A3_lol_v1/latest.pth
 """
-import os, sys, argparse, json, math, time
+import os, sys, argparse, json, math, time, csv, gc, subprocess
 from pathlib import Path
 from copy import deepcopy
 
@@ -159,6 +159,7 @@ def main():
     parser.add_argument('--resume',      default=None,        help='Checkpoint to resume from')
     parser.add_argument('--smoke-test',  action='store_true', help='Quick 2-step test with synthetic data')
     parser.add_argument('--no-validate', action='store_true', help='Skip validation during training')
+    parser.add_argument('--no-visualize', action='store_true', help='Skip post-training curves and comparison images')
     args = parser.parse_args()
 
     # -- Init distributed --------------------------------------------------
@@ -281,6 +282,27 @@ def main():
         start_epoch, best_psnr = load_checkpoint(args.resume, raw_model, optimizer, scheduler)
         if is_main: print(f"  Resumed at epoch {start_epoch}, best PSNR={best_psnr:.2f}")
 
+    # Record every epoch, independently of the console logging interval.
+    history_path = os.path.join(output_dir, 'history.csv')
+    history_fields = ['epoch', 'total', 'rec', 'freq', 'ssim', 'noise', 'tv',
+                      'semi', 'lpips', 'lr', 'val_psnr', 'val_ssim']
+    if is_main:
+        if start_epoch == 0:
+            with open(history_path, 'w', newline='') as f:
+                csv.DictWriter(f, fieldnames=history_fields).writeheader()
+        elif not os.path.isfile(history_path):
+            print(f"Warning: no history.csv for resumed run; curve starts at epoch {start_epoch + 1}")
+            with open(history_path, 'w', newline='') as f:
+                csv.DictWriter(f, fieldnames=history_fields).writeheader()
+        else:
+            with open(history_path, newline='') as f:
+                previous = list(csv.DictReader(f))
+            previous = [row for row in previous if int(row['epoch']) <= start_epoch]
+            with open(history_path, 'w', newline='') as f:
+                writer = csv.DictWriter(f, fieldnames=history_fields)
+                writer.writeheader()
+                writer.writerows(previous)
+
     # -- Training loop -----------------------------------------------------
     clip_grad   = float(t_cfg.get('clip_grad', 0.5))
     save_every  = t_cfg.get('save_every', 50)
@@ -387,6 +409,7 @@ def main():
             save_checkpoint(ckpt, os.path.join(output_dir, 'latest.pth'))
 
         # -- Validation & best checkpoint ----------------------------------
+        val_metrics = None
         if is_main and not args.no_validate and (
                 (epoch + 1) % eval_every == 0 or args.smoke_test):
             # Apply EMA weights for evaluation
@@ -414,6 +437,14 @@ def main():
                 save_checkpoint(ckpt_best, os.path.join(output_dir, 'best.pth'))
                 print(f"  [BEST] New best PSNR={best_psnr:.2f} -> saved best.pth")
 
+        if is_main:
+            row = {'epoch': epoch + 1, 'lr': optimizer.param_groups[0]['lr'],
+                   **{key: avg_losses.get(key, '') for key in history_fields[1:9]},
+                   'val_psnr': val_metrics['psnr'] if val_metrics else '',
+                   'val_ssim': val_metrics['ssim'] if val_metrics else ''}
+            with open(history_path, 'a', newline='') as f:
+                csv.DictWriter(f, fieldnames=history_fields).writerow(row)
+
         barrier()
 
     # -- Final save --------------------------------------------------------
@@ -426,6 +457,25 @@ def main():
         }
         save_checkpoint(ckpt, os.path.join(output_dir, 'latest.pth'))
         print(f"\nTraining complete. Best PSNR={best_psnr:.2f}  checkpoints -> {output_dir}")
+
+        if not args.no_visualize:
+            # Free training state before launching the evaluation subprocess.
+            del optimizer, scheduler, criterion, model, raw_model, ema
+            gc.collect()
+            if device.startswith('cuda'):
+                torch.cuda.empty_cache()
+            command = [sys.executable, os.path.join(os.path.dirname(__file__), 'scripts',
+                                                    'visualize_training.py'),
+                       '--config', args.config, '--checkpoint-dir', output_dir]
+            if args.smoke_test:
+                command.append('--smoke-test')
+            if args.no_validate:
+                command.append('--curves-only')
+            print('Generating training visualizations...', flush=True)
+            try:
+                subprocess.run(command, check=True)
+            except (subprocess.CalledProcessError, OSError) as exc:
+                print(f"Warning: training succeeded but visualization failed: {exc}")
 
     if world_size > 1:
         import torch.distributed as dist_lib

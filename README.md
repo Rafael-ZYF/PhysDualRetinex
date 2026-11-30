@@ -220,14 +220,56 @@ python train.py \
 
 ---
 
+### Independent LOL-v1 runs
+
+The first completed run is archived under `runs/lol_v1/round_01/`:
+`checkpoints/` contains both weights and the original config, `results/`
+contains the curve, 15 comparison images, and evaluation CSVs, and `train.log`
+contains the console log. Its historical loss curve only has the points the
+original run logged (every 50 epochs).
+
+The independent second run uses `configs/base_lol_v1_round_02.yaml`: the
+model, data, and training settings are unchanged, while its seed is 43 instead
+of 42. It writes `runs/lol_v1/round_02/checkpoints/`,
+`runs/lol_v1/round_02/results/` and `runs/lol_v1/round_02/train.log`.
+When training finishes, plots and comparison images are generated automatically.
+Check progress with `tail -f runs/lol_v1/round_02/train.log`.
+
+### Automatic training visualizations
+
+After training finishes, `train.py` writes per-epoch metrics to the
+experiment's `checkpoints/history.csv`, then produces `training_curves.png`,
+`images/*_compare.png` (low light | enhanced | ground truth), `per_image.csv`
+and `summary.csv` in the configured results directory using the best checkpoint.
+In DDP mode only rank 0 generates these files. Use `--no-visualize` to skip the
+post-training step; `--no-validate` only plots training curves. The plots can
+also be regenerated without retraining:
+
+```bash
+python scripts/visualize_training.py --config configs/base_lol_v1.yaml
+```
+
+For runs made before per-epoch CSV logging was added, recover the available
+points from the saved console log (training loss is sampled every 50 epochs):
+
+```bash
+python scripts/visualize_training.py --config configs/base_lol_v1.yaml \
+  --checkpoint-dir runs/lol_v1/round_01/checkpoints \
+  --output-dir runs/lol_v1/round_01/results \
+  --log runs/lol_v1/round_01/train.log
+```
+
+---
+
 ## 6. Evaluation
 
 ```bash
 python eval.py \
-  --config  configs/base_lol_v1.yaml \
-  --weights checkpoints/A3_lol_v1/best.pth \
+  --config  configs/base_lol_v1_round_02.yaml \
+  --weights runs/lol_v1/round_02/checkpoints/best.pth \
+  --output-dir runs/lol_v1/round_02/results \
   --save-images
-# Outputs: results/A3_lol_v1/per_image.csv, summary.csv, images/
+# Outputs: runs/lol_v1/round_02/results/{per_image.csv,summary.csv,images/}
 ```
 
 Evaluate all baselines under a unified protocol:

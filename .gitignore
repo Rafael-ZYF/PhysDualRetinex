@@ -23,6 +23,7 @@ checkpoints/
 # ── Training logs & outputs ───────────────────────────────────────────
 logs/
 results/
+runs/
 outputs/
 wandb/
 
