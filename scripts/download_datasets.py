@@ -143,7 +143,8 @@ def fetch_dataset(name: str, cfg: dict, keep_archive: bool) -> None:
             try:
                 download(drive_id, out_zip)
                 break
-            except RuntimeError as e:
+            except Exception as e:
+                print(f"  [WARN] mirror {drive_id[:12]}... failed: {e}")
                 last_err = e
                 out_zip.unlink(missing_ok=True)
         else:
@@ -157,16 +158,23 @@ def fetch_dataset(name: str, cfg: dict, keep_archive: bool) -> None:
 
         dest.mkdir(parents=True, exist_ok=True)
         if name == "lol_v1":
-            # marker dirs are named our485 / eval15 inside the archive
-            for split in ("our485", "eval15"):
-                split_dir = _find_case_insensitive(extract_dir, [split])
+            # Support both official (our485/eval15 + low/high) and
+            # Retinexformer mirror (Train/Test + input/target) layouts.
+            split_aliases = {
+                "our485": ["our485", "train"],
+                "eval15": ["eval15", "test", "val"],
+            }
+            for split, aliases in split_aliases.items():
+                split_dir = _find_case_insensitive(extract_dir, aliases)
                 if split_dir is None:
-                    raise RuntimeError(f"cannot find '{split}' inside archive")
+                    found = [str(p.relative_to(extract_dir)) for p in extract_dir.rglob("*") if p.is_dir()][:20]
+                    raise RuntimeError(f"cannot find '{split}' (aliases {aliases}) inside archive; dirs={found}")
                 (dest / split).mkdir(parents=True, exist_ok=True)
-                low = _find_case_insensitive(split_dir, ["low"])
-                high = _find_case_insensitive(split_dir, ["high"])
+                low = _find_case_insensitive(split_dir, ["low", "input"])
+                high = _find_case_insensitive(split_dir, ["high", "target", "normal", "gt"])
                 if low is None or high is None:
-                    raise RuntimeError(f"cannot find low/high inside {split_dir}")
+                    found = [str(p.relative_to(split_dir)) for p in split_dir.rglob("*") if p.is_dir()][:20]
+                    raise RuntimeError(f"cannot find low/high inside {split_dir}; subdirs={found}")
                 shutil.move(str(low), str(dest / split / "low"))
                 shutil.move(str(high), str(dest / split / "high"))
                 print(f"    {split}/low  ({count_images(dest / split / 'low')} imgs), "

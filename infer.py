@@ -128,6 +128,15 @@ def main():
         # Strip DDP wrapper prefix
         state = {k.replace('module.', ''): v for k, v in state.items()}
         # Apply EMA shadow if present (best.pth stores it)
+        ema_shadow = ckpt_state.get('ema_shadow') if isinstance(ckpt_state, dict) else None
+        if ema_shadow:
+            applied_ema = 0
+            for name, val in ema_shadow.items():
+                key = name.replace('module.', '')
+                if key in state:
+                    state[key] = val
+                    applied_ema += 1
+            print(f"  Applied EMA shadow weights ({applied_ema} tensors)")
         missing, unexpected = model.load_state_dict(state, strict=False)
         print(f"Weights: {args.weights}")
         print(f"  missing={len(missing)}, unexpected={len(unexpected)}")

@@ -129,17 +129,26 @@ def save_phys_intermediates(pred_dict: dict, save_dir: str, prefix: str = 'img')
         t = available[key]
         if t.ndim == 4:
             t = t[0]
-        t_np = t.detach().float().cpu().clamp(0.0, 1.0)
+        t_raw = t.detach().float().cpu()
 
         ax = axes[ax_idx]
         ax_idx += 1
-        ax.set_title(title, fontsize=9)
         ax.axis('off')
 
-        if t_np.shape[0] == 1:
-            ax.imshow(t_np[0].numpy(), cmap='hot', vmin=0.0, vmax=1.0)
+        if key == 'L_bar':
+            # Illumination multiplier L_bar (>0.1) often exceeds 1.0; render mean gain as heatmap
+            l_map = t_raw.mean(dim=0) if t_raw.shape[0] > 1 else t_raw[0]
+            vmin = float(l_map.min().item())
+            vmax = float(l_map.max().item())
+            ax.set_title(f"{title}\n[{vmin:.2f}, {vmax:.2f}]", fontsize=9)
+            ax.imshow(l_map.numpy(), cmap='inferno', vmin=vmin, vmax=max(vmax, vmin + 1e-6))
         else:
-            ax.imshow(t_np.numpy().transpose(1, 2, 0))
+            t_np = t_raw.clamp(0.0, 1.0)
+            ax.set_title(title, fontsize=9)
+            if t_np.shape[0] == 1:
+                ax.imshow(t_np[0].numpy(), cmap='hot', vmin=0.0, vmax=1.0)
+            else:
+                ax.imshow(t_np.numpy().transpose(1, 2, 0))
 
     plt.tight_layout(pad=0.3)
     out_path = os.path.join(save_dir, f'{prefix}_phys.png')
