@@ -153,16 +153,16 @@ class PhysDualLoss(nn.Module):
 
             # Spatial consistency: adjacent pixel squared differences
             L_spa = (
-                (J_u[:, :, 1:, :] - J_u[:, :, :-1, :]).pow(2) +
-                (J_u[:, :, :, 1:] - J_u[:, :, :, :-1]).pow(2)
-            ).mean()
+                (J_u[:, :, 1:, :] - J_u[:, :, :-1, :]).pow(2).mean() +
+                (J_u[:, :, :, 1:] - J_u[:, :, :, :-1]).pow(2).mean()
+            )
 
             # Gray-world color constancy
             r   = J_u[:, 0].mean()
             g   = J_u[:, 1].mean()
             b   = J_u[:, 2].mean()
             mu  = (r + g + b) / 3.0
-            L_color = ((r - mu).pow(2) + (g - mu).pow(2) + (b - mu).pow(2)).sqrt().mean()
+            L_color = ((r - mu).pow(2) + (g - mu).pow(2) + (b - mu).pow(2) + 1e-8).sqrt()
 
             # Illumination smoothness (TV on L_bar of unlabeled)
             Lbar_u = pred_unlab['L_bar']

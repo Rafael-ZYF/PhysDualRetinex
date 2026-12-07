@@ -14,8 +14,9 @@ env/
 .venv/
 *.egg
 
-# ── Datasets (too large for git) ──────────────────────────────────────
-data/
+# ── Datasets (too large for git; keep compact unlabeled_dark for A4) ──
+data/*
+!data/unlabeled_dark/
 
 # ── Model checkpoints (keep only small ones <10MB via LFS or manual) ──
 checkpoints/

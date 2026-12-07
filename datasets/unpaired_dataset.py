@@ -62,10 +62,16 @@ class UnpairedDataset(Dataset):
         if not self.is_eval and self.patch_size:
             C, H, W = img.shape
             ps      = self.patch_size
-            if H >= ps and W >= ps:
-                top  = random.randint(0, H - ps)
-                left = random.randint(0, W - ps)
-                img  = img[:, top:top + ps, left:left + ps]
+            if H < ps or W < ps:
+                import torch.nn.functional as F_nn
+                pad_h = max(0, ps - H)
+                pad_w = max(0, ps - W)
+                mode = 'reflect' if (pad_h < H and pad_w < W) else 'replicate'
+                img = F_nn.pad(img.unsqueeze(0), (0, pad_w, 0, pad_h), mode=mode).squeeze(0)
+                _, H, W = img.shape
+            top  = random.randint(0, H - ps)
+            left = random.randint(0, W - ps)
+            img  = img[:, top:top + ps, left:left + ps]
 
         if self.augment:
             if random.random() > 0.5:
