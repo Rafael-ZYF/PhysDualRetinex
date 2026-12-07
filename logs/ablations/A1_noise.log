@@ -1,0 +1,123 @@
+[rank 0] device=cuda:0  world_size=1
+/home/agilex/Desktop/zyf/PhysDualRetinex/train.py:254: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler    = GradScaler(enabled=(use_amp and amp_dtype == torch.float16))
+
+============================================================
+Experiment: Ablation_A1_noise
+Parameters: 0.929M
+Train samples: 485  |  Val samples: 15
+Training: 400 epochs x 60 steps
+AMP: True (torch.bfloat16)
+============================================================
+
+[Ep 0001/400]  total=0.4327  rec=0.2746  freq=0.0000  ssim=0.6771  noise=0.4527  tv=0.0016  semi=0.0000  lpips=0.0000  lr=1.02e-05  t=55.4s
+  Val  PSNR=12.28  SSIM=0.5156
+  [BEST] New best PSNR=12.28 -> saved best.pth
+  Val  PSNR=15.44  SSIM=0.6872
+  [BEST] New best PSNR=15.44 -> saved best.pth
+  Val  PSNR=16.79  SSIM=0.7435
+  [BEST] New best PSNR=16.79 -> saved best.pth
+  Val  PSNR=17.42  SSIM=0.7619
+  [BEST] New best PSNR=17.42 -> saved best.pth
+  Val  PSNR=17.93  SSIM=0.7722
+  [BEST] New best PSNR=17.93 -> saved best.pth
+[Ep 0051/400]  total=0.1390  rec=0.1013  freq=0.0000  ssim=0.1759  noise=0.0476  tv=0.0071  semi=0.0000  lpips=0.0000  lr=1.97e-04  t=7.3s
+  Val  PSNR=18.22  SSIM=0.7800
+  [BEST] New best PSNR=18.22 -> saved best.pth
+  Val  PSNR=18.40  SSIM=0.7858
+  [BEST] New best PSNR=18.40 -> saved best.pth
+  Val  PSNR=18.47  SSIM=0.7899
+  [BEST] New best PSNR=18.47 -> saved best.pth
+  Val  PSNR=18.57  SSIM=0.7938
+  [BEST] New best PSNR=18.57 -> saved best.pth
+  Val  PSNR=18.63  SSIM=0.7977
+  [BEST] New best PSNR=18.63 -> saved best.pth
+[Ep 0101/400]  total=0.1232  rec=0.0897  freq=0.0000  ssim=0.1537  noise=0.0534  tv=0.0108  semi=0.0000  lpips=0.0000  lr=1.79e-04  t=7.3s
+  Val  PSNR=18.72  SSIM=0.8015
+  [BEST] New best PSNR=18.72 -> saved best.pth
+  Val  PSNR=18.78  SSIM=0.8049
+  [BEST] New best PSNR=18.78 -> saved best.pth
+  Val  PSNR=18.82  SSIM=0.8071
+  [BEST] New best PSNR=18.82 -> saved best.pth
+  Val  PSNR=18.82  SSIM=0.8085
+  [BEST] New best PSNR=18.82 -> saved best.pth
+  Val  PSNR=18.86  SSIM=0.8097
+  [BEST] New best PSNR=18.86 -> saved best.pth
+[Ep 0151/400]  total=0.1118  rec=0.0807  freq=0.0000  ssim=0.1409  noise=0.0549  tv=0.0130  semi=0.0000  lpips=0.0000  lr=1.47e-04  t=7.3s
+  Val  PSNR=18.90  SSIM=0.8106
+  [BEST] New best PSNR=18.90 -> saved best.pth
+  Val  PSNR=18.95  SSIM=0.8113
+  [BEST] New best PSNR=18.95 -> saved best.pth
+  Val  PSNR=19.00  SSIM=0.8120
+  [BEST] New best PSNR=19.00 -> saved best.pth
+  Val  PSNR=19.05  SSIM=0.8124
+  [BEST] New best PSNR=19.05 -> saved best.pth
+  Val  PSNR=19.07  SSIM=0.8127
+  [BEST] New best PSNR=19.07 -> saved best.pth
+[Ep 0201/400]  total=0.0995  rec=0.0704  freq=0.0000  ssim=0.1311  noise=0.0543  tv=0.0133  semi=0.0000  lpips=0.0000  lr=1.08e-04  t=7.3s
+  Val  PSNR=19.10  SSIM=0.8131
+  [BEST] New best PSNR=19.10 -> saved best.pth
+  Val  PSNR=19.16  SSIM=0.8136
+  [BEST] New best PSNR=19.16 -> saved best.pth
+  Val  PSNR=19.17  SSIM=0.8136
+  [BEST] New best PSNR=19.17 -> saved best.pth
+  Val  PSNR=19.23  SSIM=0.8139
+  [BEST] New best PSNR=19.23 -> saved best.pth
+  Val  PSNR=19.30  SSIM=0.8145
+  [BEST] New best PSNR=19.30 -> saved best.pth
+[Ep 0251/400]  total=0.0946  rec=0.0657  freq=0.0000  ssim=0.1302  noise=0.0538  tv=0.0131  semi=0.0000  lpips=0.0000  lr=6.74e-05  t=7.2s
+  Val  PSNR=19.35  SSIM=0.8149
+  [BEST] New best PSNR=19.35 -> saved best.pth
+  Val  PSNR=19.36  SSIM=0.8150
+  [BEST] New best PSNR=19.36 -> saved best.pth
+  Val  PSNR=19.40  SSIM=0.8156
+  [BEST] New best PSNR=19.40 -> saved best.pth
+  Val  PSNR=19.44  SSIM=0.8161
+  [BEST] New best PSNR=19.44 -> saved best.pth
+  Val  PSNR=19.47  SSIM=0.8161
+  [BEST] New best PSNR=19.47 -> saved best.pth
+[Ep 0301/400]  total=0.0872  rec=0.0593  freq=0.0000  ssim=0.1255  noise=0.0540  tv=0.0130  semi=0.0000  lpips=0.0000  lr=3.25e-05  t=7.4s
+  Val  PSNR=19.55  SSIM=0.8167
+  [BEST] New best PSNR=19.55 -> saved best.pth
+  Val  PSNR=19.59  SSIM=0.8166
+  [BEST] New best PSNR=19.59 -> saved best.pth
+  Val  PSNR=19.68  SSIM=0.8167
+  [BEST] New best PSNR=19.68 -> saved best.pth
+  Val  PSNR=19.72  SSIM=0.8168
+  [BEST] New best PSNR=19.72 -> saved best.pth
+  Val  PSNR=19.72  SSIM=0.8168
+[Ep 0351/400]  total=0.0820  rec=0.0550  freq=0.0000  ssim=0.1208  noise=0.0539  tv=0.0128  semi=0.0000  lpips=0.0000  lr=9.05e-06  t=7.3s
+  Val  PSNR=19.72  SSIM=0.8169
+  Val  PSNR=19.74  SSIM=0.8168
+  [BEST] New best PSNR=19.74 -> saved best.pth
+  Val  PSNR=19.81  SSIM=0.8173
+  [BEST] New best PSNR=19.81 -> saved best.pth
+  Val  PSNR=19.82  SSIM=0.8174
+  [BEST] New best PSNR=19.82 -> saved best.pth
+  Val  PSNR=19.82  SSIM=0.8174
+
+Training complete. Best PSNR=19.82  checkpoints -> checkpoints/ablation_A1
+Generating training visualizations...
+Training curves: results/ablation_A1/training_curves.png (400 recorded epochs)
+/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Device: cuda
+Loaded weights: checkpoints/ablation_A1/best.pth  (missing=0, unexpected=0)
+Test set: 15 images
+Setting up [LPIPS] perceptual loss: trunk [alex], v[0.1], spatial [off]
+Loading model from: /home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/lpips/weights/v0.1/alex.pth
+LPIPS: enabled (alexnet)
+Protocol: standard  (PSNR/SSIM, data_range=1.0)
+
+==================================================
+  PSNR  = 19.82 dB  (GT-mean: 22.37 dB)
+  SSIM  = 0.8174    (GT-mean: 0.8308)
+  LPIPS = 0.1637
+  Latency = 1069.3 ms/image  on cuda
+==================================================
+  per_image.csv -> results/ablation_A1/per_image.csv
+  summary.csv   -> results/ablation_A1/summary.csv
+  images -> results/ablation_A1/images
+Comparison images: results/ablation_A1/images

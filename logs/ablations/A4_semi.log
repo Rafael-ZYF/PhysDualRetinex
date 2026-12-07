@@ -1,0 +1,68 @@
+[rank 0] device=cuda:0  world_size=1
+/home/agilex/Desktop/zyf/PhysDualRetinex/train.py:254: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler    = GradScaler(enabled=(use_amp and amp_dtype == torch.float16))
+Semi-supervised unlabeled set: 74 images
+
+============================================================
+Experiment: Ablation_A4_semi
+Parameters: 1.194M
+Train samples: 485  |  Val samples: 15
+Training: 400 epochs x 60 steps
+AMP: True (torch.bfloat16)
+============================================================
+
+Traceback (most recent call last):
+  File "/home/agilex/Desktop/zyf/PhysDualRetinex/train.py", line 486, in <module>
+    main()
+  File "/home/agilex/Desktop/zyf/PhysDualRetinex/train.py", line 359, in main
+    pred_unlab = model(x_unlab, return_intermediates=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agilex/Desktop/zyf/PhysDualRetinex/models/physdual_retinex.py", line 46, in forward
+    delta_R = self.dual_net(I_lu, F_L, M_N, F_N)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agilex/Desktop/zyf/PhysDualRetinex/models/dual_domain_block.py", line 412, in forward
+    h = blk(h, fl, mn, fn)
+        ^^^^^^^^^^^^^^^^^^
+  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agilex/Desktop/zyf/PhysDualRetinex/models/dual_domain_block.py", line 273, in forward
+    h = self.gdfn(self.norm2(x))
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agilex/Desktop/zyf/PhysDualRetinex/models/dual_domain_block.py", line 45, in forward
+    h = self.dw_conv(h)
+        ^^^^^^^^^^^^^^^
+  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/conv.py", line 553, in forward
+    return self._conv_forward(input, self.weight, self.bias)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/conv.py", line 548, in _conv_forward
+    return F.conv2d(
+           ^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 86.00 MiB. GPU 0 has a total capacity of 23.52 GiB of which 60.25 MiB is free. Including non-PyTorch memory, this process has 23.33 GiB memory in use. Of the allocated memory 22.25 GiB is allocated by PyTorch, and 630.46 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

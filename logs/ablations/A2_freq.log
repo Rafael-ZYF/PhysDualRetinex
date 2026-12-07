@@ -1,0 +1,104 @@
+[rank 0] device=cuda:0  world_size=1
+/home/agilex/Desktop/zyf/PhysDualRetinex/train.py:254: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler    = GradScaler(enabled=(use_amp and amp_dtype == torch.float16))
+
+============================================================
+Experiment: Ablation_A2_freq
+Parameters: 1.085M
+Train samples: 485  |  Val samples: 15
+Training: 400 epochs x 60 steps
+AMP: True (torch.bfloat16)
+============================================================
+
+[Ep 0001/400]  total=0.7619  rec=0.3286  freq=2.4205  ssim=0.9558  noise=0.0000  tv=0.0016  semi=0.0000  lpips=0.0000  lr=1.02e-05  t=51.1s
+  Val  PSNR=9.90  SSIM=0.0481
+  [BEST] New best PSNR=9.90 -> saved best.pth
+  Val  PSNR=12.86  SSIM=0.1540
+  [BEST] New best PSNR=12.86 -> saved best.pth
+  Val  PSNR=15.37  SSIM=0.2633
+  [BEST] New best PSNR=15.37 -> saved best.pth
+  Val  PSNR=16.94  SSIM=0.2864
+  [BEST] New best PSNR=16.94 -> saved best.pth
+  Val  PSNR=17.39  SSIM=0.3260
+  [BEST] New best PSNR=17.39 -> saved best.pth
+[Ep 0051/400]  total=0.2280  rec=0.0958  freq=0.9190  ssim=0.2004  noise=0.0000  tv=0.0160  semi=0.0000  lpips=0.0000  lr=1.97e-04  t=11.2s
+  Val  PSNR=18.34  SSIM=0.4337
+  [BEST] New best PSNR=18.34 -> saved best.pth
+  Val  PSNR=19.23  SSIM=0.5633
+  [BEST] New best PSNR=19.23 -> saved best.pth
+  Val  PSNR=19.69  SSIM=0.6755
+  [BEST] New best PSNR=19.69 -> saved best.pth
+  Val  PSNR=20.13  SSIM=0.7417
+  [BEST] New best PSNR=20.13 -> saved best.pth
+  Val  PSNR=20.56  SSIM=0.7704
+  [BEST] New best PSNR=20.56 -> saved best.pth
+[Ep 0101/400]  total=0.1987  rec=0.0828  freq=0.8456  ssim=0.1558  noise=0.0000  tv=0.0175  semi=0.0000  lpips=0.0000  lr=1.79e-04  t=11.0s
+  Val  PSNR=20.89  SSIM=0.7879
+  [BEST] New best PSNR=20.89 -> saved best.pth
+  Val  PSNR=20.96  SSIM=0.7969
+  [BEST] New best PSNR=20.96 -> saved best.pth
+  Val  PSNR=21.01  SSIM=0.8020
+  [BEST] New best PSNR=21.01 -> saved best.pth
+  Val  PSNR=21.27  SSIM=0.8088
+  [BEST] New best PSNR=21.27 -> saved best.pth
+  Val  PSNR=21.41  SSIM=0.8122
+  [BEST] New best PSNR=21.41 -> saved best.pth
+[Ep 0151/400]  total=0.1812  rec=0.0762  freq=0.7777  ssim=0.1353  noise=0.0000  tv=0.0174  semi=0.0000  lpips=0.0000  lr=1.47e-04  t=11.2s
+  Val  PSNR=21.53  SSIM=0.8159
+  [BEST] New best PSNR=21.53 -> saved best.pth
+  Val  PSNR=21.77  SSIM=0.8197
+  [BEST] New best PSNR=21.77 -> saved best.pth
+  Val  PSNR=21.66  SSIM=0.8207
+  Val  PSNR=21.57  SSIM=0.8218
+  Val  PSNR=21.60  SSIM=0.8223
+[Ep 0201/400]  total=0.1732  rec=0.0699  freq=0.7750  ssim=0.1280  noise=0.0000  tv=0.0177  semi=0.0000  lpips=0.0000  lr=1.08e-04  t=11.4s
+  Val  PSNR=21.40  SSIM=0.8226
+  Val  PSNR=21.27  SSIM=0.8229
+  Val  PSNR=20.94  SSIM=0.8218
+  Val  PSNR=20.89  SSIM=0.8226
+  Val  PSNR=20.94  SSIM=0.8225
+[Ep 0251/400]  total=0.1615  rec=0.0616  freq=0.7563  ssim=0.1202  noise=0.0000  tv=0.0168  semi=0.0000  lpips=0.0000  lr=6.74e-05  t=11.2s
+  Val  PSNR=21.18  SSIM=0.8258
+  Val  PSNR=21.28  SSIM=0.8265
+  Val  PSNR=21.58  SSIM=0.8285
+  Val  PSNR=21.75  SSIM=0.8292
+  Val  PSNR=21.71  SSIM=0.8284
+[Ep 0301/400]  total=0.1497  rec=0.0531  freq=0.7364  ssim=0.1137  noise=0.0000  tv=0.0164  semi=0.0000  lpips=0.0000  lr=3.25e-05  t=11.3s
+  Val  PSNR=21.84  SSIM=0.8287
+  [BEST] New best PSNR=21.84 -> saved best.pth
+  Val  PSNR=21.52  SSIM=0.8261
+  Val  PSNR=21.41  SSIM=0.8260
+  Val  PSNR=21.43  SSIM=0.8256
+  Val  PSNR=21.74  SSIM=0.8278
+[Ep 0351/400]  total=0.1464  rec=0.0498  freq=0.7404  ssim=0.1118  noise=0.0000  tv=0.0163  semi=0.0000  lpips=0.0000  lr=9.05e-06  t=11.2s
+  Val  PSNR=21.55  SSIM=0.8271
+  Val  PSNR=21.49  SSIM=0.8261
+  Val  PSNR=21.54  SSIM=0.8260
+  Val  PSNR=21.51  SSIM=0.8259
+  Val  PSNR=21.57  SSIM=0.8261
+
+Training complete. Best PSNR=21.84  checkpoints -> checkpoints/ablation_A2
+Generating training visualizations...
+Training curves: results/ablation_A2/training_curves.png (400 recorded epochs)
+/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Device: cuda
+Loaded weights: checkpoints/ablation_A2/best.pth  (missing=0, unexpected=0)
+Test set: 15 images
+Setting up [LPIPS] perceptual loss: trunk [alex], v[0.1], spatial [off]
+Loading model from: /home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/lpips/weights/v0.1/alex.pth
+LPIPS: enabled (alexnet)
+Protocol: standard  (PSNR/SSIM, data_range=1.0)
+
+==================================================
+  PSNR  = 21.84 dB  (GT-mean: 26.70 dB)
+  SSIM  = 0.8287    (GT-mean: 0.8508)
+  LPIPS = 0.1331
+  Latency = 1097.8 ms/image  on cuda
+==================================================
+  per_image.csv -> results/ablation_A2/per_image.csv
+  summary.csv   -> results/ablation_A2/summary.csv
+  images -> results/ablation_A2/images
+Comparison images: results/ablation_A2/images
