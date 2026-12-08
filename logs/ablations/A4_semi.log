@@ -7,62 +7,96 @@ Semi-supervised unlabeled set: 74 images
 Experiment: Ablation_A4_semi
 Parameters: 1.194M
 Train samples: 485  |  Val samples: 15
-Training: 400 epochs x 60 steps
+Training: 400 epochs x 121 steps
 AMP: True (torch.bfloat16)
 ============================================================
 
-Traceback (most recent call last):
-  File "/home/agilex/Desktop/zyf/PhysDualRetinex/train.py", line 486, in <module>
-    main()
-  File "/home/agilex/Desktop/zyf/PhysDualRetinex/train.py", line 359, in main
-    pred_unlab = model(x_unlab, return_intermediates=True)
-                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/agilex/Desktop/zyf/PhysDualRetinex/models/physdual_retinex.py", line 46, in forward
-    delta_R = self.dual_net(I_lu, F_L, M_N, F_N)
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/agilex/Desktop/zyf/PhysDualRetinex/models/dual_domain_block.py", line 412, in forward
-    h = blk(h, fl, mn, fn)
-        ^^^^^^^^^^^^^^^^^^
-  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/agilex/Desktop/zyf/PhysDualRetinex/models/dual_domain_block.py", line 273, in forward
-    h = self.gdfn(self.norm2(x))
-        ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/agilex/Desktop/zyf/PhysDualRetinex/models/dual_domain_block.py", line 45, in forward
-    h = self.dw_conv(h)
-        ^^^^^^^^^^^^^^^
-  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/conv.py", line 553, in forward
-    return self._conv_forward(input, self.weight, self.bias)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torch/nn/modules/conv.py", line 548, in _conv_forward
-    return F.conv2d(
-           ^^^^^^^^^
-torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 86.00 MiB. GPU 0 has a total capacity of 23.52 GiB of which 60.25 MiB is free. Including non-PyTorch memory, this process has 23.33 GiB memory in use. Of the allocated memory 22.25 GiB is allocated by PyTorch, and 630.46 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+[Ep 0001/400]  total=0.8338  rec=0.3658  freq=2.2918  ssim=0.9541  noise=0.4518  tv=0.0016  semi=0.8472  lpips=0.0000  lr=1.01e-05  t=86.4s
+  Val  PSNR=11.71  SSIM=0.1210
+  [BEST] New best PSNR=11.71 -> saved best.pth
+  Val  PSNR=17.27  SSIM=0.3563
+  [BEST] New best PSNR=17.27 -> saved best.pth
+  Val  PSNR=19.35  SSIM=0.6878
+  [BEST] New best PSNR=19.35 -> saved best.pth
+  Val  PSNR=20.06  SSIM=0.7550
+  [BEST] New best PSNR=20.06 -> saved best.pth
+  Val  PSNR=20.64  SSIM=0.7798
+  [BEST] New best PSNR=20.64 -> saved best.pth
+[Ep 0051/400]  total=0.2059  rec=0.0894  freq=0.8274  ssim=0.1499  noise=0.0403  tv=0.0101  semi=0.0544  lpips=0.0000  lr=1.97e-04  t=25.0s
+  Val  PSNR=20.86  SSIM=0.7925
+  [BEST] New best PSNR=20.86 -> saved best.pth
+  Val  PSNR=21.14  SSIM=0.7987
+  [BEST] New best PSNR=21.14 -> saved best.pth
+  Val  PSNR=20.94  SSIM=0.8027
+  Val  PSNR=21.03  SSIM=0.8080
+  Val  PSNR=21.33  SSIM=0.8122
+  [BEST] New best PSNR=21.33 -> saved best.pth
+[Ep 0101/400]  total=0.1806  rec=0.0743  freq=0.7748  ssim=0.1281  noise=0.0368  tv=0.0083  semi=0.0423  lpips=0.0000  lr=1.79e-04  t=25.0s
+  Val  PSNR=21.66  SSIM=0.8146
+  [BEST] New best PSNR=21.66 -> saved best.pth
+  Val  PSNR=21.89  SSIM=0.8171
+  [BEST] New best PSNR=21.89 -> saved best.pth
+  Val  PSNR=22.00  SSIM=0.8204
+  [BEST] New best PSNR=22.00 -> saved best.pth
+  Val  PSNR=22.06  SSIM=0.8207
+  [BEST] New best PSNR=22.06 -> saved best.pth
+  Val  PSNR=22.13  SSIM=0.8216
+  [BEST] New best PSNR=22.13 -> saved best.pth
+[Ep 0151/400]  total=0.1640  rec=0.0628  freq=0.7470  ssim=0.1178  noise=0.0359  tv=0.0075  semi=0.0360  lpips=0.0000  lr=1.47e-04  t=25.2s
+  Val  PSNR=21.90  SSIM=0.8203
+  Val  PSNR=21.79  SSIM=0.8202
+  Val  PSNR=21.88  SSIM=0.8219
+  Val  PSNR=21.92  SSIM=0.8207
+  Val  PSNR=22.08  SSIM=0.8220
+[Ep 0201/400]  total=0.1543  rec=0.0560  freq=0.7303  ssim=0.1125  noise=0.0373  tv=0.0064  semi=0.0265  lpips=0.0000  lr=1.08e-04  t=25.2s
+  Val  PSNR=22.14  SSIM=0.8236
+  [BEST] New best PSNR=22.14 -> saved best.pth
+  Val  PSNR=21.92  SSIM=0.8226
+  Val  PSNR=22.03  SSIM=0.8227
+  Val  PSNR=21.89  SSIM=0.8213
+  Val  PSNR=21.98  SSIM=0.8212
+[Ep 0251/400]  total=0.1442  rec=0.0494  freq=0.7127  ssim=0.1052  noise=0.0347  tv=0.0060  semi=0.0220  lpips=0.0000  lr=6.74e-05  t=25.1s
+  Val  PSNR=21.93  SSIM=0.8210
+  Val  PSNR=22.03  SSIM=0.8218
+  Val  PSNR=22.07  SSIM=0.8229
+  Val  PSNR=22.40  SSIM=0.8245
+  [BEST] New best PSNR=22.40 -> saved best.pth
+  Val  PSNR=22.28  SSIM=0.8248
+[Ep 0301/400]  total=0.1340  rec=0.0427  freq=0.6905  ssim=0.0998  noise=0.0339  tv=0.0055  semi=0.0171  lpips=0.0000  lr=3.25e-05  t=25.1s
+  Val  PSNR=22.22  SSIM=0.8238
+  Val  PSNR=21.60  SSIM=0.8134
+  Val  PSNR=21.93  SSIM=0.8205
+  Val  PSNR=21.99  SSIM=0.8220
+  Val  PSNR=22.11  SSIM=0.8242
+[Ep 0351/400]  total=0.1309  rec=0.0391  freq=0.6997  ssim=0.0980  noise=0.0348  tv=0.0054  semi=0.0173  lpips=0.0000  lr=9.05e-06  t=25.2s
+  Val  PSNR=22.08  SSIM=0.8238
+  Val  PSNR=22.10  SSIM=0.8229
+  Val  PSNR=21.98  SSIM=0.8182
+  Val  PSNR=22.02  SSIM=0.8186
+  Val  PSNR=22.08  SSIM=0.8194
+
+Training complete. Best PSNR=22.40  checkpoints -> checkpoints/ablation_A4
+Generating training visualizations...
+Training curves: results/ablation_A4/training_curves.png (400 recorded epochs)
+/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+Device: cuda
+Loaded weights: checkpoints/ablation_A4/best.pth  (missing=0, unexpected=0)
+Test set: 15 images
+Setting up [LPIPS] perceptual loss: trunk [alex], v[0.1], spatial [off]
+Loading model from: /home/agilex/miniforge3/envs/physdual/lib/python3.12/site-packages/lpips/weights/v0.1/alex.pth
+LPIPS: enabled (alexnet)
+Protocol: standard  (PSNR/SSIM, data_range=1.0)
+
+==================================================
+  PSNR  = 22.40 dB  (GT-mean: 26.13 dB)
+  SSIM  = 0.8245    (GT-mean: 0.8441)
+  LPIPS = 0.1429
+  Latency = 1472.9 ms/image  on cuda
+==================================================
+  per_image.csv -> results/ablation_A4/per_image.csv
+  summary.csv   -> results/ablation_A4/summary.csv
+  images -> results/ablation_A4/images
+Comparison images: results/ablation_A4/images
