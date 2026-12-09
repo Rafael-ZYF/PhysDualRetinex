@@ -1,0 +1,7 @@
+Config,Components,Seed,Params_M,FLOPs_G,PSNR,SSIM,LPIPS,PSNR_gtmean,SSIM_gtmean,Best_Epoch
+A0,Spatial baseline (Charbonnier + TV),42,0.820,11.88,19.2608,0.7350,0.2542,21.6385,0.7506,400
+A1,A0 + Noise branch (NGSB + L_noise + L_ssim),42,0.929,14.12,19.8239,0.8174,0.1637,22.3714,0.8308,390
+A2,A0 + FFT dual-domain (IMFB + CDAF + L_freq + L_ssim),42,1.085,12.10,21.8410,0.8287,0.1331,26.7024,0.8508,310
+A3_r1,Full supervised (Noise + FFT + CDAF; round 1),42,1.194,14.48,21.6164,0.8145,0.1468,25.7483,0.8366,150
+A3_r2,Full supervised (Noise + FFT + CDAF; round 2),43,1.194,14.48,21.6907,0.8170,0.1364,26.1127,0.8419,240
+A4,A3 + Semi-supervised (DICM+LIME unlabeled),42,1.194,14.48,22.4012,0.8245,0.1429,26.1334,0.8441,290

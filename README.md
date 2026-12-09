@@ -9,10 +9,12 @@ Student: Yafei ZHANG (ID 50064941)
 
 | Property | Value |
 |---|---|
-| Parameters (A3 full) | 1.194 M |
+| Parameters (A3/A4 full) | 1.194 M |
 | FLOPs @ 256×256 | 14.48 GFLOPs |
-| Weight file size | ~4.8 MB (< 10 MB limit) |
-| Training datasets | LOL-v1 (485 pairs), LOL-v2-real (689 pairs) |
+| Release weight (`checkpoints/best.pth`) | 4.65 MB (< 10 MB limit, A4 EMA) |
+| LOL-v1 Results (A4, Standard) | **22.40 dB** PSNR / **0.825** SSIM / **0.143** LPIPS |
+| LOL-v1 Results (A4, GT-mean) | **26.13 dB** PSNR / **0.844** SSIM |
+| Training datasets | LOL-v1 (485 pairs) + DICM/LIME (74 unlabeled dark imgs) |
 | Submission file | `50064941-Yafei-ZHANG-HW3.zip` |
 
 ---
@@ -220,20 +222,15 @@ python train.py \
 
 ---
 
-### Independent LOL-v1 runs
+### Unified Experiment Archive (`checkpoints/`, `results/`, `logs/`)
 
-The first completed run is archived under `runs/lol_v1/round_01/`:
-`checkpoints/` contains both weights and the original config, `results/`
-contains the curve, 15 comparison images, and evaluation CSVs, and `train.log`
-contains the console log. Its historical loss curve only has the points the
-original run logged (every 50 epochs).
-
-The independent second run uses `configs/base_lol_v1_round_02.yaml`: the
-model, data, and training settings are unchanged, while its seed is 43 instead
-of 42. It writes `runs/lol_v1/round_02/checkpoints/`,
-`runs/lol_v1/round_02/results/` and `runs/lol_v1/round_02/train.log`.
-When training finishes, plots and comparison images are generated automatically.
-Check progress with `tail -f runs/lol_v1/round_02/train.log`.
+All LOL-v1 ablation experiments (`A0`, `A1`, `A2`, `A3`, `A3_seed42`, `A4`) are
+stored under a single consistent layout:
+- `checkpoints/best.pth`: final release EMA weight (A4, 4.65 MB, used directly by `infer.py`)
+- `checkpoints/ablation_*/`: per-experiment `best.pth`, `history.csv`, `config.yaml`, `environment.json`
+- `results/ablation_*/`: per-experiment `summary.csv`, `per_image.csv`, `training_curves.png`, `images/`
+- `results/ablation_summary.csv`: unified A0–A4 ablation summary table
+- `logs/ablations/`: per-experiment console training logs
 
 ### Automatic training visualizations
 
@@ -246,17 +243,7 @@ post-training step; `--no-validate` only plots training curves. The plots can
 also be regenerated without retraining:
 
 ```bash
-python scripts/visualize_training.py --config configs/base_lol_v1.yaml
-```
-
-For runs made before per-epoch CSV logging was added, recover the available
-points from the saved console log (training loss is sampled every 50 epochs):
-
-```bash
-python scripts/visualize_training.py --config configs/base_lol_v1.yaml \
-  --checkpoint-dir runs/lol_v1/round_01/checkpoints \
-  --output-dir runs/lol_v1/round_01/results \
-  --log runs/lol_v1/round_01/train.log
+python scripts/visualize_training.py --config configs/ablation_A4_semi.yaml
 ```
 
 ---
@@ -265,11 +252,10 @@ python scripts/visualize_training.py --config configs/base_lol_v1.yaml \
 
 ```bash
 python eval.py \
-  --config  configs/base_lol_v1_round_02.yaml \
-  --weights runs/lol_v1/round_02/checkpoints/best.pth \
-  --output-dir runs/lol_v1/round_02/results \
+  --config  configs/ablation_A4_semi.yaml \
+  --weights checkpoints/best.pth \
+  --output-dir results/eval_best \
   --save-images
-# Outputs: runs/lol_v1/round_02/results/{per_image.csv,summary.csv,images/}
 ```
 
 Evaluate all baselines under a unified protocol:
@@ -324,19 +310,21 @@ Verifies the zip by extracting to a temp directory and checking key files.
 
 ```
 PhysDual-Retinex/
-├── configs/          YAML experiment configs (8 files: base + A0–A4 ablations)
+├── checkpoints/      best.pth (4.65 MB A4 EMA release) + ablation_A0..A4/
+├── configs/          YAML experiment configs (base + A0–A4 ablations)
+├── demo_images/      3 sample LOL-v1 low-light images for quick TA inference
 ├── models/           PhysDualRetinex + baselines (ZeroDCE, SCI, Retinexformer)
 ├── losses/           PhysDualLoss (Charbonnier + freq + SSIM + noise + semi-sup)
-├── datasets/         PairedDataset (LOL-v1/v2) + UnpairedDataset
+├── datasets/         PairedDataset (LOL-v1/v2) + UnpairedDataset (DICM+LIME)
 ├── utils/            metrics, visualise, dist (DDP), seed
-├── scripts/          training launchers, eval, table export, packaging
+├── scripts/          training launchers, eval, dataset download, table export, packaging
 ├── tests/            test_smoke.py (7-item smoke test)
-├── overleaf/         main.tex (2-page CVPR paper) + references.bib + tables/
+├── results/          ablation_summary.csv + ablation_A0..A4/ curves & comparisons
+├── logs/             ablations/ training logs (A0–A4)
+├── overleaf/         main.tex (2-page CVPR report) + figures/ + tables/ + report.pdf
 ├── train.py          training entry point
 ├── eval.py           evaluation entry point
 ├── infer.py          TA one-liner inference
 ├── requirements.txt
-├── README.md         (this file)
-├── readme.txt        plain-text copy of this file
-└── TRAIN_GUIDE.md    step-by-step operational guide (for Yafei's own use)
+└── README.md         (this file)
 ```

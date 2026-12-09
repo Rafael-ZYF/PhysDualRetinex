@@ -14,8 +14,9 @@ MAX_WEIGHT_SIZE_MB = 10
 EXCLUDE_DIRS = {
     'data', '__pycache__', '.git', 'node_modules', '.mypy_cache',
     'wandb', '.venv', 'venv', 'env',
+    'runs', 'results', 'logs', 'docs', 'outputs', 'formulas_pdf',
 }
-EXCLUDE_EXT = {'.pyc', '.pyo', '.tmp'}
+EXCLUDE_EXT = {'.pyc', '.pyo', '.tmp', '.zip', '.svg'}
 
 
 def should_include(path, root):
@@ -27,6 +28,10 @@ def should_include(path, root):
 
     _, ext = os.path.splitext(path)
     if ext.lower() in EXCLUDE_EXT: return False
+
+    # Keep only the final release weight checkpoints/best.pth (skip ablation subfolders)
+    if len(parts) >= 2 and parts[0] == 'checkpoints' and parts[1].startswith('ablation_'):
+        return False
 
     # For .pth weight files: only include if size < MAX
     if ext.lower() == '.pth':
@@ -79,7 +84,10 @@ def main():
         with zipfile.ZipFile(output, 'r') as zf:
             zf.extractall(tmpdir)
         extracted_root = os.path.join(tmpdir, SUBMISSION_NAME)
-        key_files = ['train.py', 'eval.py', 'infer.py', 'README.md', 'requirements.txt']
+        key_files = [
+            'train.py', 'eval.py', 'infer.py', 'README.md',
+            'requirements.txt', 'checkpoints/best.pth', 'overleaf/report.pdf',
+        ]
         for kf in key_files:
             path = os.path.join(extracted_root, kf)
             status = 'OK' if os.path.isfile(path) else 'MISSING'

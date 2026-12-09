@@ -1,17 +1,18 @@
-\begin{table}[htbp]
+\begin{table}[t]
 \centering
-\small
-\caption{Ablation study on LOL-v1 (A0: baseline, A1: +noise, A2: +FFT, A3: full, A4: +semi).}
+\scriptsize
+\setlength{\tabcolsep}{2.1pt}
+\caption{\textbf{Ablation study on LOL-v1 (RTX 4090).} A3 yields 21.62/21.69\,dB across seeds 42/43 (seed 43 shown).}
 \label{tab:ablation}
-\begin{tabular}{llcc}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llcccccc@{}}
 \toprule
-\textbf{Config} & \textbf{Components} & \textbf{PSNR (dB)} & \textbf{SSIM} \\
+\textbf{ID} & \textbf{Variant} & \textbf{Par.} & \textbf{PSNR$\uparrow$} & \textbf{SSIM$\uparrow$} & \textbf{LPIPS$\downarrow$} & \textbf{PSNR$_{\mathrm{gt}}$$\uparrow$} & \textbf{SSIM$_{\mathrm{gt}}$$\uparrow$} \\
 \midrule
-A0 & Spatial only        & TBD & TBD \\
-A1 & A0 + Noise Branch   & TBD & TBD \\
-A2 & A0 + FFT Branch     & TBD & TBD \\
-A3 & Full (Ours)         & \textbf{TBD} & \textbf{TBD} \\
-A4 & A3 + Semi-sup.      & TBD & TBD \\
+A0 & Spatial only   & 0.82M & 19.26 & 0.735 & 0.254 & 21.64 & 0.751 \\
+A1 & +Noise (NGSB)  & 0.93M & 19.82 & 0.817 & 0.164 & 22.37 & 0.831 \\
+A2 & +FFT (Dual)    & 1.09M & 21.84 & \textbf{0.829} & \textbf{0.133} & \textbf{26.70} & \textbf{0.851} \\
+A3 & Full (Paired)  & 1.19M & 21.69 & 0.817 & 0.136 & 26.11 & 0.842 \\
+A4 & Full + Semi    & 1.19M & \textbf{22.40} & 0.825 & 0.143 & 26.13 & 0.844 \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}

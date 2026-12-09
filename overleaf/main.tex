@@ -1,213 +1,118 @@
-\documentclass[10pt,twocolumn]{article}
-\usepackage[top=1in,bottom=1in,left=0.75in,right=0.75in]{geometry}
-\usepackage{booktabs}
-\usepackage{amsmath}
-\usepackage{amssymb}
-\usepackage{graphicx}
-\usepackage{xcolor}
-\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
-\usepackage{microtype}
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[left=0.8125in,right=0.8125in,top=1in,bottom=1.0625in,columnsep=0.3125in]{geometry}
 \usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
 \usepackage{enumitem}
-\setlength{\columnsep}{0.25in}
-\setlength{\parindent}{1em}
+\usepackage[labelsep=period,font=footnotesize,skip=2pt]{caption}
+\usepackage[hidelinks]{hyperref}
+\setlist{nosep,leftmargin=*}
 \setlength{\parskip}{0pt}
+\setlength{\parindent}{1em}
+\setlength{\textfloatsep}{4.5pt plus 1pt minus 1pt}
+\setlength{\dbltextfloatsep}{4.5pt plus 1pt minus 1pt}
 
-% Compact section spacing
-\usepackage{titlesec}
-\titlespacing*{\section}{0pt}{6pt}{3pt}
-\titlespacing*{\subsection}{0pt}{4pt}{2pt}
+% Student information
+\newcommand{\studentname}{Yafei ZHANG}
+\newcommand{\studentid}{50064941}
 
-\title{%
-  \vspace{-1.5em}%
-  \large\textbf{PhysDual-Retinex: Physics-Guided Dual-Domain\\
-  Noise-Aware Network for Low-Light Image Enhancement}%
-  \vspace{-0.5em}%
-}
-\author{%
-  Yafei ZHANG\\
-  \small HKUST(GZ), ROAS 5800 --- Assignment 3\\
-  \small Student ID: 50064941
-}
-\date{\vspace{-2em}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-1.2ex plus -0.3ex minus -.2ex}{0.5ex plus .2ex}{\normalfont\large\bfseries}}
+\renewcommand\@seccntformat[1]{\csname the#1\endcsname.\ }
+\renewcommand\maketitle{\twocolumn[{\centering\vspace*{0pt}
+  {\Large\bfseries\@title\par}\vspace{5pt}
+  {\large\@author\par}\vspace{6pt}
+  \includegraphics[width=\textwidth]{figures/ROASA3_1.pdf}
+  \captionof{figure}{\textbf{Overview of PhysDual-Retinex.} (a)~PhysEstimator derives $(L_p,V_p)$ priors to predict illumination gain $\bar{L}$, pre-illuminated image $I_{\mathrm{lu}}=I\odot\bar{L}$, and noise map $M_N$ via $P_{\mathrm{amp}}$, conditioning a 3-level dual-domain U-Net for residual $\Delta R$. (b)~Each INDDBlock runs a parallel FP32 frequency branch (IMFB) and noise-gated spatial branch (NGSB), fused via CDAF and GDFN.}\label{fig:arch}\vspace{2pt}}]}
+\makeatother
+
+\title{PhysDual-Retinex: Physics-Guided Dual-Domain Noise-Aware Network for Low-Light Image Enhancement}
+\author{\studentname\quad (\studentid)\qquad ROAS 5800 Assignment 3}
 
 \begin{document}
 \maketitle
-\thispagestyle{empty}
+\setlength{\abovedisplayskip}{2.5pt}
+\setlength{\belowdisplayskip}{2.5pt}
 
-%% ---------------------------------------------------------------
-\begin{abstract}
-Low-light image enhancement faces three persistent challenges:
-(i)~existing spatial-domain methods ignore the frequency-domain
-structure of illumination, leading to colour shift and halo
-artefacts; (ii)~Retinex decompositions rarely model signal-dependent
-noise, so amplified noise contaminates the reflectance estimate;
-and (iii)~supervised methods discard cheap unlabelled dark footage
-that could regularise training.
-We propose \textbf{PhysDual-Retinex}, a physics-guided dual-domain
-network that addresses all three issues.
-Our PhysEstimator decomposes an observation into reflectance,
-illumination, and an illumination-dependent noise map.
-An Illumination-Normalised Dual-Domain (INDD) block processes
-spatial and frequency features jointly via a Complex Dual-Attention
-Fusion (CDAF) module.
-A composite PhysDualLoss combines reconstruction, frequency,
-noise-suppression, perceptual, and optional semi-supervised terms.
-The model contains approximately 1.4\,M parameters and achieves
-competitive PSNR/SSIM on LOL-v1 and LOL-v2.
-\end{abstract}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/ROASA3_2.pdf}
+\caption{\textbf{Qualitative ablation and physics maps on LOL-v1 (\texttt{146.png}, \texttt{79.png}).} The spatial baseline A0 exhibits blotchy noise, which A1 suppresses via NGSB. While A2 sharpens textures via dual-domain FFT modulation, it suffers exposure drift on \texttt{79.png} (18.52\,dB). In contrast, the full semi-supervised model A4 achieves clean, exposure-accurate restoration (31.97\,dB) with interpretable gain ($\bar{L}$) and noise ($M_N$) maps.}
+\label{fig:qual}
+\end{figure*}
 
-%% ---------------------------------------------------------------
+{\centering\large\bfseries Abstract\par}
+\vspace{3pt}
+\noindent\textit{Low-light image enhancement remains challenging as brightening dark scenes amplifies sensor noise, while paired models easily overfit small datasets. To address these issues, this work proposes PhysDual-Retinex, a lightweight physics-guided dual-domain network (1.19M parameters, 14.48\,GFLOPs). Specifically, a prior-driven estimator predicts illumination gain and noise maps, guiding dual-domain blocks coupling Fourier modulation with noise-gated spatial filtering, while semi-supervised regularization on unlabeled dark images reduces overfitting and exposure drift. On LOL-v1, PhysDual-Retinex reaches 22.40\,dB PSNR (26.13\,dB GT-mean) and 0.143 LPIPS, gaining +3.14\,dB over the spatial baseline with 26\% fewer parameters than Retinexformer.}
+
 \section{Introduction}
-\label{sec:intro}
+Enhancing low-light images is challenging because brightening dark regions amplifies sensor noise and color distortion. Existing unsupervised methods like Zero-DCE~\cite{zerodce} and SCI~\cite{sci} are fast yet lack explicit denoising, whereas paired Transformers such as Retinexformer~\cite{retinexformer} operate purely in the spatial domain and easily overfit small datasets like LOL-v1 (485 pairs). To address these issues, PhysDual-Retinex (1.19M parameters) integrates three components:
+\begin{itemize}
+\item \textbf{PhysEstimator} derives parameter-free $(L_p,V_p)$ priors to predict illumination gain $\bar{L}$, pre-illuminated image $I_{\mathrm{lu}}=I\odot\bar{L}$, and an amplification-guided noise map $M_N$.
+\item \textbf{Dual-Domain INDDBlock} couples FP32 Fourier modulation (IMFB) with high-frequency noise-gated spatial filtering (NGSB) via adaptive fusion (CDAF).
+\item \textbf{Semi-Supervised PhysDualLoss} regularizes training on 74 disjoint DICM~\cite{dicm} and LIME~\cite{lime} dark images to reduce overfitting and exposure drift.
+\end{itemize}
 
-Images captured in low-light conditions suffer from low contrast,
-colour distortion, and noise amplified by high ISO settings.
-Reliable enhancement is a prerequisite for downstream tasks such
-as object detection and scene understanding.
-
-Early methods~\cite{lime} operated on hand-crafted priors.
-Deep learning approaches~\cite{retinexnet,enlightengan} achieve
-state-of-the-art quality but often ignore two key physical
-phenomena: the frequency-domain structure of natural illumination
-and the signal-dependent (Poisson--Gaussian) noise floor.
-Zero-DCE~\cite{zerodce} reformulates enhancement as a curve
-estimation task and runs without reference images, achieving
-remarkable speed at the cost of limited noise handling.
-SCI~\cite{sci} introduces a self-calibrated illumination framework
-that generalises across illumination levels.
-Retinexformer~\cite{retinexformer} brings transformer attention to
-Retinex decomposition and sets strong benchmarks on LOL-v1 and
-LOL-v2, yet its single-domain processing leaves frequency
-artefacts unaddressed.
-
-This work makes three contributions:
-\begin{enumerate}[leftmargin=*,itemsep=0pt,topsep=2pt]
-  \item A \textbf{PhysEstimator} that decomposes each input into
-        reflectance $\hat{R}$, illumination $\hat{L}$, and an
-        illumination-dependent noise map $\hat{N}$, grounded in
-        the physical imaging model $I = R \odot L + N(L)$.
-  \item An \textbf{INDD-Block} that merges spatial and FFT-domain
-        pathways through a Complex Dual-Attention Fusion (CDAF)
-        gate, suppressing frequency artefacts that spatial-only
-        networks cannot resolve.
-  \item A \textbf{PhysDualLoss} that jointly supervises spatial
-        fidelity, frequency amplitude, complex spectrum, noise
-        residual, and optionally a semi-supervised consistency
-        term on unlabelled data.
-\end{enumerate}
-
-%% ---------------------------------------------------------------
 \section{Method}
-\label{sec:method}
-
-\subsection{Physical Imaging Model}
-
-We adopt the generalised Retinex model
+Given a low-light input $I\in[0,1]^{3\times H\times W}$, the network predicts residual $\Delta R$ over a pre-illuminated estimate (Fig.~\ref{fig:arch}(a)):
 \begin{equation}
-  I = R \odot L + N(L),
-  \label{eq:phys}
+\hat{J} = \mathrm{clamp}(I_{\mathrm{lu}} + \Delta R,\, 0,\, 1),\qquad I_{\mathrm{lu}} = I \odot \bar{L}.
 \end{equation}
-where $I$ is the observed low-light image, $R$ is the
-scene reflectance, $L$ is the illumination map,
-$\odot$ denotes element-wise multiplication, and
-$N(L)$ is a noise field whose variance grows with $L$
-(mixed Poisson--Gaussian noise).
 
-A lightweight \textbf{PhysEstimator} ($\sim$0.2\,M params) predicts
-$(\hat{R}, \hat{L}, \hat{N})$ from $I$ through three parallel
-convolutional branches with shared early features, enforcing
-$\hat{R} \odot \hat{L} + \hat{N} \approx I$ as a physical
-consistency constraint during training.
+\textbf{PhysEstimator.} The module first extracts luminance $L_p=\mathrm{mean}_c(I)$ and a $3{\times}3$ local standard-deviation proxy $V_p=\sqrt{\mathrm{mean}_c(\mathrm{Var}_3(I))+10^{-6}}$. A stem and two depthwise-separable residual blocks (24 channels) then encode $[I,L_p,V_p]$ into $H_0$, predicting gain $\bar{L}=\mathrm{softplus}(\mathrm{Conv}(H_0))+0.1$ and illumination features $F_L\in\mathbb{R}^{32\times H\times W}$. To model amplified dark noise via $P_{\mathrm{amp}}=\log(1+\mathrm{mean}_c(\bar{L}))\cdot V_p$, a noise branch maps $[H_0,P_{\mathrm{amp}}]$ to $M_N\in[0,1]^{1\times H\times W}$ and $F_N\in\mathbb{R}^{32\times H\times W}$.
 
-\subsection{INDD-Block and CDAF}
-
-Each INDD-Block maintains two parallel feature streams:
-a spatial stream $\mathbf{F}^s$ and a frequency stream
-$\mathbf{F}^\omega$ obtained via 2-D FFT.
-Inside the frequency stream, the amplitude update rule is
+\textbf{Dual-Domain U-Net \& INDDBlock.} To predict $\Delta R$, $I_{\mathrm{lu}}$ is reflect-padded to a multiple of 8 and fed to a 3-level U-Net (channels $[32,64,96]$, $[2,3,4]$ blocks per level, 14 total) conditioned by scale-aligned $(F_L,M_N,F_N)$. Following channel-wise LayerNorm, each INDDBlock (Fig.~\ref{fig:arch}(b)) runs two parallel branches:
+(1)~\textbf{IMFB} applies 2D real FFT (rFFT2) in FP32 for numerical stability on non-power-of-two sizes to obtain amplitude $A$ and unit phase $(p_r,p_i)$, modulates amplitude with $F_L$-projected $(\gamma_A,\beta_A)$ as
 \begin{equation}
-  A' = A \cdot \sigma\!\left(W_a \,\text{BN}(A)\right),
-  \label{eq:amp}
+A' = A\cdot(1 + \tanh(\gamma_A)) + \beta_A,
 \end{equation}
-where $A = |\mathcal{F}(\mathbf{F}^s)|$, $W_a$ is a learnable
-$1{\times}1$ convolution, and $\sigma$ is the sigmoid function.
-The phase is preserved unchanged.
-
-A noise-aware gate modulates the spatial stream:
+adds a $1{\times}1$ unit-renormalized phase residual, and reconstructs $x_{\mathrm{freq}}$ via inverse rFFT2;
+(2)~\textbf{NGSB} splits features $h$ via a $5{\times}5$ depthwise blur into $x_{\mathrm{low}}$ and $x_{\mathrm{high}}=h-x_{\mathrm{low}}$, suppressing noisy high frequencies using $G_N=\sigma(\mathrm{Conv}_{1\times 1}([x_{\mathrm{high}},F_N]))\cdot M_N$:
 \begin{equation}
-  \mathbf{F}^s \leftarrow \mathbf{F}^s
-    \cdot \underbrace{\sigma\!\left(g(\hat{N})\right)}_{%
-      \text{noise gate}},
-  \label{eq:gate}
+x_{\mathrm{spa}} = \mathrm{Refine}\!\left(x_{\mathrm{low}} + (1 - G_N)\odot x_{\mathrm{high}}\right).
 \end{equation}
-where $g$ is a two-layer MLP operating on the noise map $\hat{N}$.
-The \textbf{CDAF} module fuses both streams by concatenating their
-complex representations and applying cross-attention in the complex
-domain, producing the refined feature $\mathbf{F}^{\text{out}}$.
+Finally, \textbf{CDAF} maps $[F_L,M_N]$ to a pixelwise weight $W\in(0,1)$ (fixed at $0.5$ without $M_N$) to fuse $W\odot x_{\mathrm{freq}}+(1-W)\odot x_{\mathrm{spa}}$, followed by a Restormer GDFN~\cite{restormer} ($2.66\times$).
 
-\subsection{PhysDualLoss}
+\textbf{PhysDualLoss.} The network is trained by minimizing
+\begin{equation}
+\begin{aligned}
+\mathcal{L}&=\mathcal{L}_{\mathrm{char}}+0.1\mathcal{L}_{\mathrm{f}}+0.2\mathcal{L}_{\mathrm{s}}\\
+&\quad+0.05\mathcal{L}_{\mathrm{n}}+0.01\mathcal{L}_{\mathrm{tv}}+0.03\mathcal{L}_{\mathrm{semi}},
+\end{aligned}
+\end{equation}
+combining Charbonnier loss ($\epsilon=10^{-6}$), FP32 spectral $\mathcal{L}_{\mathrm{f}}$ (0.1 amplitude and 0.05 complex $\mathcal{L}_1$), structural $\mathcal{L}_{\mathrm{s}}=1-\mathrm{SSIM}(\hat{J},Y)$~\cite{ssim}, illumination TV $\mathcal{L}_{\mathrm{tv}}$ on $\bar{L}$, and self-supervised noise loss $\mathcal{L}_{\mathrm{n}}=\|M_N-\mathrm{sg}(E_{\mathrm{hf}})\|_1$ with normalized high-frequency error $E_{\mathrm{hf}}=\mathrm{norm}(\bigl||I_{\mathrm{lu}}-Y|-\mathrm{Avg}_5(|I_{\mathrm{lu}}-Y|)\bigr|)$. To utilize unlabeled dark images, $\mathcal{L}_{\mathrm{semi}}$ further enforces spatial smoothness, gray-world color constancy, illumination TV, and noise-weighted self-denoising $\mathbb{E}[M_{N,u}(J_u-\mathrm{Avg}_3(J_u))^2]$.
 
-The total training objective is
-\begin{align}
-  \mathcal{L} &= \lambda_{\text{rec}}\,\mathcal{L}_1
-              + \lambda_{\text{freq}}\,\mathcal{L}_{\text{freq}}
-              + \lambda_{\text{amp}}\,\mathcal{L}_{\text{amp}} \notag \\
-              &+ \lambda_{\text{cplx}}\,\mathcal{L}_{\text{complex}}
-              + \lambda_{\text{ssim}}\,\mathcal{L}_{\text{SSIM}}
-              + \lambda_{\text{noise}}\,\mathcal{L}_{\text{noise}} \notag \\
-              &+ \lambda_{\text{tv}}\,\mathcal{L}_{\text{TV}}
-              + \lambda_{\text{semi}}\,\mathcal{L}_{\text{semi}},
-  \label{eq:loss}
-\end{align}
-where $\mathcal{L}_1$ is the pixel-wise L1 loss,
-$\mathcal{L}_{\text{freq}}$ penalises the magnitude spectrum error,
-$\mathcal{L}_{\text{amp}}$ and $\mathcal{L}_{\text{complex}}$ act
-on the amplitude and full complex spectrum respectively,
-$\mathcal{L}_{\text{SSIM}}$ is the structural similarity loss~\cite{ssim},
-$\mathcal{L}_{\text{noise}}$ supervises the estimated noise map,
-$\mathcal{L}_{\text{TV}}$ is total variation on the illumination map,
-and $\mathcal{L}_{\text{semi}}$ is a mean-teacher consistency loss
-on unlabelled images (disabled unless \texttt{use\_semi\_sup: true}).
-Default weights are listed in \texttt{configs/base\_lol\_v1.yaml}.
-
-%% ---------------------------------------------------------------
 \section{Experiments}
-\label{sec:experiments}
-
-\paragraph{Datasets and metrics.}
-We evaluate on LOL-v1 (485 / 15 train/test pairs)~\cite{lol}
-and LOL-v2-real (689 / 100)~\cite{retinexnet}, reporting
-PSNR, SSIM~\cite{ssim}, and LPIPS~\cite{lpips}.
-
-\paragraph{Comparison.}
-Table~\ref{tab:main_comparison} compares PhysDual-Retinex against
-Zero-DCE~\cite{zerodce}, SCI~\cite{sci}, and
-Retinexformer~\cite{retinexformer} under the same evaluation script
-(\texttt{scripts/eval\_all\_baselines.py}).
+\textbf{Setup.} All models are trained on LOL-v1~\cite{retinexnet} with 485 training and 15 disjoint $400{\times}600$ test pairs for 400 epochs on a single RTX 4090 using AdamW, an initial learning rate of $2{\times}10^{-4}$ with 20-epoch warmup and cosine decay to $10^{-6}$, $256^2$ crops and flips, \texttt{bfloat16} AMP, EMA decay 0.999, and gradient clipping at 0.5. Variants A0--A3 use batch size 8, while A4 pairs 4 labeled with 4 unlabeled images from 74 disjoint DICM and LIME scenes. PSNR, SSIM via scikit-image, and LPIPS~\cite{lpips} are evaluated under Standard and GT-mean protocols.
 
 \input{tables/baselines_unified}
 
-\paragraph{Ablation.}
-Table~\ref{tab:ablation} isolates the contribution of each component.
-A0 is a pure spatial L1 baseline; A1 adds the noise branch;
-A2 replaces it with the FFT branch; A3 combines both (full model);
-A4 adds semi-supervised training on unlabelled dark images.
+\textbf{Main Comparison.} In Table~\ref{tab:main_comparison}, PhysDual-Retinex reaches \textbf{22.40\,dB} PSNR and \textbf{0.143} LPIPS under Standard evaluation, outperforming Zero-DCE and SCI by over 7.5\,dB while halving LPIPS, and exceeding KinD by 1.54\,dB with $6.7\times$ fewer parameters. Under GT-mean evaluation, it attains \textbf{26.13\,dB} PSNR and \textbf{0.844} SSIM, surpassing Retinexformer by 0.97\,dB at similar SSIM with \textbf{26\% fewer parameters}, lower FLOPs, 4.65\,MB weights, and about 99\,ms per image.
+
+\textbf{Ablation Study.} Table~\ref{tab:ablation} and Fig.~\ref{fig:qual} ablate each component.
+\emph{Dual-domain synergy:} Adding IMFB, CDAF, and $\mathcal{L}_{\mathrm{f}}$ improves \textbf{A0$\to$A2} by \textbf{+2.58\,dB} in Standard PSNR and +5.06\,dB in GT-mean PSNR while reducing LPIPS by 47.6\%, and improves single-variable \textbf{A1$\to$A3} by \textbf{+1.87\,dB}.
+\emph{Noise branch trade-off:} Adding NGSB in \textbf{A0$\to$A1} raises SSIM by +0.082 and removes blotchy wall noise. Under paired supervision alone, however, \textbf{A3} slightly trails \textbf{A2} across both seeds because $E_{\mathrm{hf}}$ also responds to sharp edges in Fig.~\ref{fig:qual} and the extra capacity overfits 485 pairs earlier, peaking at epochs 150--240 before declining to 20.34\,dB versus A2 at epoch 310.
+\emph{Semi-supervised regularization:} To mitigate this, adding 74 DICM and LIME images in \textbf{A4} stabilizes late training, peaking at \textbf{22.40\,dB} at epoch 290 and remaining above 22.0\,dB through epoch 400. Thus, A4 gains \textbf{+0.71\,dB} over A3, reduces the exposure gap from 4.42--4.86 to \textbf{3.73\,dB}, and makes $M_N$ an effective regularizer.
 
 \input{tables/ablation_summary}
 
-\paragraph{Downstream detection.}
-Applying PhysDual-Retinex before YOLOv8-n detection
-(\texttt{scripts/eval\_downstream\_yolo.py}) consistently increases
-the number of detected objects on ExDark~\cite{exdark} images,
-confirming perceptual quality translates to practical utility.
+\textbf{Limitations \& Conclusion.} The remaining 3.73\,dB exposure gap stems from limited global brightness context under $256^2$ crops, and near-black regions exhibit mild desaturation; global pooling in PhysEstimator and full-image fine-tuning merit future work. Overall, PhysDual-Retinex validates dual-domain synergy and semi-supervised regularization within 1.19M parameters.
 
-%% ---------------------------------------------------------------
-\section*{Acknowledgements}
-This work was completed for ROAS 5800 at HKUST(GZ).
-Training used a single NVIDIA GPU with PyTorch AMP (\texttt{bfloat16}).
-
-\bibliographystyle{plain}
-\bibliography{references}
-
+{\scriptsize
+\begin{thebibliography}{11}\setlength{\itemsep}{0.25pt}\setlength{\parskip}{0pt}
+\bibitem{zerodce} C.~Guo, C.~Li, J.~Guo, C.~C.~Loy, J.~Hou, S.~Kwong, and R.~Cong. Zero-reference deep curve estimation for low-light image enhancement. In \emph{IEEE/CVF CVPR}, pp.~1780--1789, 2020.
+\bibitem{sci} L.~Ma, T.~Ma, R.~Liu, X.~Fan, and Z.~Luo. Toward fast, flexible, and robust low-light image enhancement. In \emph{IEEE/CVF CVPR}, pp.~5637--5646, 2022.
+\bibitem{retinexformer} Y.~Cai, H.~Bian, J.~Lin, H.~Wang, R.~Timofte, and Y.~Zhang. Retinexformer: One-stage Retinex-based Transformer for low-light image enhancement. In \emph{IEEE/CVF ICCV}, pp.~12504--12513, 2023.
+\bibitem{dicm} C.~Lee, C.~Lee, and C.-S.~Kim. Contrast enhancement based on layered difference representation of 2D histograms. \emph{IEEE TIP}, 22(12):5372--5384, 2013.
+\bibitem{lime} X.~Guo, Y.~Li, and H.~Ling. LIME: Low-light image enhancement via illumination map estimation. \emph{IEEE TIP}, 26(2):982--993, 2017.
+\bibitem{restormer} S.~W.~Zamir, A.~Arora, S.~Khan, M.~Hayat, F.~S.~Khan, and M.-H.~Yang. Restormer: Efficient Transformer for high-resolution image restoration. In \emph{IEEE/CVF CVPR}, pp.~5728--5739, 2022.
+\bibitem{ssim} Z.~Wang, A.~C.~Bovik, H.~R.~Sheikh, and E.~P.~Simoncelli. Image quality assessment: From error visibility to structural similarity. \emph{IEEE TIP}, 13(4):600--612, 2004.
+\bibitem{retinexnet} C.~Wei, W.~Wang, W.~Yang, and J.~Liu. Deep Retinex decomposition for low-light enhancement. In \emph{BMVC}, 2018.
+\bibitem{lpips} R.~Zhang, P.~Isola, A.~A.~Efros, E.~Shechtman, and O.~Wang. The unreasonable effectiveness of deep features as a perceptual metric. In \emph{IEEE/CVF CVPR}, pp.~586--595, 2018.
+\bibitem{engan} Y.~Jiang, X.~Gong, D.~Liu, Y.~Cheng, C.~Fang, X.~Shen, J.~Yang, P.~Zhou, and Z.~Wang. EnlightenGAN: Deep light enhancement without paired supervision. \emph{IEEE TIP}, 30:2340--2349, 2021.
+\bibitem{kind} Y.~Zhang, J.~Zhang, and X.~Guo. Kindling the darkness: A practical low-light image enhancer. In \emph{ACM MM}, pp.~1632--1640, 2019.
+\end{thebibliography}
+}
 \end{document}

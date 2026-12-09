@@ -1,7 +1,7 @@
 # Independent repeat of the LOL-v1 A3 experiment. Only the seed and run paths differ.
 experiment:
   name: "PhysDual_A3_lol_v1_round_02"
-  output_dir: "runs/lol_v1/round_02/checkpoints"
+  output_dir: "checkpoints/ablation_A3"
   seed: 43
 
 model:
@@ -55,4 +55,4 @@ eval:
   metrics: [psnr, ssim, lpips]
   gt_mean: false
   save_images: false
-  output_dir: "runs/lol_v1/round_02/results"
+  output_dir: "results/ablation_A3"

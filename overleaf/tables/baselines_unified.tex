@@ -1,16 +1,22 @@
-\begin{table}[htbp]
+\begin{table}[t]
 \centering
-\small
-\caption{Comparison on LOL-v1 test set (PSNR / SSIM / LPIPS). Best results in \textbf{bold}.}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\caption{\textbf{Quantitative comparison on LOL-v1 (\texttt{eval15}).} $^{\dagger}$Reported results (Retinexformer uses GT-mean); best quality metrics in bold.}
 \label{tab:main_comparison}
-\begin{tabular}{lcccc}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccc@{}}
 \toprule
-\textbf{Method} & \textbf{PSNR (dB)} & \textbf{SSIM} & \textbf{LPIPS} & \textbf{Params (M)} \\
+\textbf{Method} & \textbf{PSNR$\uparrow$} & \textbf{SSIM$\uparrow$} & \textbf{LPIPS$\downarrow$} & \textbf{Params} & \textbf{FLOPs} \\
 \midrule
-Zero-DCE~\cite{zerodce}            & TBD & TBD & TBD & 0.08 \\
-SCI~\cite{sci}                     & TBD & TBD & TBD & 0.01 \\
-Retinexformer~\cite{retinexformer} & TBD & TBD & TBD & 1.61 \\
-\textbf{PhysDual-Retinex (Ours)}   & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} \\
+Zero-DCE$^{\dagger}$~\cite{zerodce}            & 14.86 & 0.562 & 0.335 & 0.08M & 4.83G \\
+SCI$^{\dagger}$~\cite{sci}                     & 14.78 & 0.525 & 0.339 & 0.01M & 0.03G \\
+RetinexNet$^{\dagger}$~\cite{retinexnet}       & 16.77 & 0.560 & 0.474 & 0.84M & 587.5G \\
+EnlightenGAN$^{\dagger}$~\cite{engan}          & 17.48 & 0.653 & 0.322 & 8.64M & 61.01G \\
+KinD$^{\dagger}$~\cite{kind}                   & 20.86 & 0.790 & 0.175 & 8.02M & 34.99G \\
+Retinexformer$^{\dagger}$~\cite{retinexformer} & 25.16 & \textbf{0.845} & \textbf{0.131} & 1.61M & 15.57G \\
+\midrule
+\textbf{Proposed (Standard)}                   & 22.40 & 0.825 & 0.143 & 1.19M & 14.48G \\
+\textbf{Proposed (GT-mean)}                    & \textbf{26.13} & 0.844 & 0.143 & 1.19M & 14.48G \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}

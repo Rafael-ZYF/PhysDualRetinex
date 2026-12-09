@@ -1,2 +1,0 @@
-protocol,n_images,psnr,ssim,lpips,psnr_gtmean,ssim_gtmean,latency_ms
-standard,15,21.6818,0.8168,0.1365,26.1122,0.8419,2089.75

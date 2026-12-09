@@ -33,10 +33,10 @@ def csv_to_latex_booktabs(csv_path, caption, label, highlight_best=True):
             vals = [(i, float(r[col])) for i, r in enumerate(rows) if r[col] != 'N/A']
             if not vals: continue
             if col.lower() in lower_is_better:
-                best_idx = min(vals, key=lambda x: x[1])[0]
+                best_idx, best_v = min(vals, key=lambda x: x[1])
             else:
-                best_idx = max(vals, key=lambda x: x[1])[0]
-            best_vals[col] = (best_idx, vals[best_idx][1])
+                best_idx, best_v = max(vals, key=lambda x: x[1])
+            best_vals[col] = (best_idx, best_v)
 
     n_cols = len(headers)
     col_spec = 'l' + 'c' * (n_cols - 1)
