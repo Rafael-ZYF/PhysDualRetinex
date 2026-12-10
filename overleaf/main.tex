@@ -85,11 +85,11 @@ Finally, \textbf{CDAF} maps $[F_L,M_N]$ to a pixelwise weight $W\in(0,1)$ (fixed
 combining Charbonnier loss ($\epsilon=10^{-6}$), FP32 spectral $\mathcal{L}_{\mathrm{f}}$ (0.1 amplitude and 0.05 complex $\mathcal{L}_1$), structural $\mathcal{L}_{\mathrm{s}}=1-\mathrm{SSIM}(\hat{J},Y)$~\cite{ssim}, illumination TV $\mathcal{L}_{\mathrm{tv}}$ on $\bar{L}$, and self-supervised noise loss $\mathcal{L}_{\mathrm{n}}=\|M_N-\mathrm{sg}(E_{\mathrm{hf}})\|_1$ with normalized high-frequency error $E_{\mathrm{hf}}=\mathrm{norm}(\bigl||I_{\mathrm{lu}}-Y|-\mathrm{Avg}_5(|I_{\mathrm{lu}}-Y|)\bigr|)$. To utilize unlabeled dark images, $\mathcal{L}_{\mathrm{semi}}$ further enforces spatial smoothness, gray-world color constancy, illumination TV, and noise-weighted self-denoising $\mathbb{E}[M_{N,u}(J_u-\mathrm{Avg}_3(J_u))^2]$.
 
 \section{Experiments}
-\textbf{Setup.} All models are trained on LOL-v1~\cite{retinexnet} with 485 training and 15 disjoint $400{\times}600$ test pairs for 400 epochs on a single RTX 4090 using AdamW, an initial learning rate of $2{\times}10^{-4}$ with 20-epoch warmup and cosine decay to $10^{-6}$, $256^2$ crops and flips, \texttt{bfloat16} AMP, EMA decay 0.999, and gradient clipping at 0.5. Variants A0--A3 use batch size 8, while A4 pairs 4 labeled with 4 unlabeled images from 74 disjoint DICM and LIME scenes. PSNR, SSIM via scikit-image, and LPIPS~\cite{lpips} are evaluated under Standard and GT-mean protocols.
+\textbf{Setup.} All models are trained on LOL-v1~\cite{retinexnet} with 485 training and 15 disjoint $400{\times}600$ test pairs for 400 epochs on a single RTX 4090 using AdamW, an initial learning rate of $2{\times}10^{-4}$ with 20-epoch warmup and cosine decay to $10^{-6}$, $256^2$ crops and flips, \texttt{bfloat16} AMP, EMA decay 0.999, and gradient clipping at 0.5. Variants A0--A3 use batch size 8, while A4 pairs 4 labeled with 4 unlabeled images from 74 disjoint DICM and LIME scenes. For each model, the highest-PSNR checkpoint on \texttt{eval15} is selected and evaluated on the same split using PSNR, scikit-image SSIM, and LPIPS~\cite{lpips} under Standard and GT-mean protocols.
 
 \input{tables/baselines_unified}
 
-\textbf{Main Comparison.} In Table~\ref{tab:main_comparison}, PhysDual-Retinex reaches \textbf{22.40\,dB} PSNR and \textbf{0.143} LPIPS under Standard evaluation, outperforming Zero-DCE and SCI by over 7.5\,dB while halving LPIPS, and exceeding KinD by 1.54\,dB with $6.7\times$ fewer parameters. Under GT-mean evaluation, it attains \textbf{26.13\,dB} PSNR and \textbf{0.844} SSIM, surpassing Retinexformer by 0.97\,dB at similar SSIM with \textbf{26\% fewer parameters}, lower FLOPs, 4.65\,MB weights, and about 99\,ms per image.
+\textbf{Main Comparison.} In Table~\ref{tab:main_comparison}, PhysDual-Retinex reaches \textbf{22.40\,dB} PSNR and \textbf{0.143} LPIPS under Standard evaluation, outperforming Zero-DCE and SCI by over 7.5\,dB while halving LPIPS, and exceeding KinD by 1.54\,dB with $6.7\times$ fewer parameters. Under GT-mean evaluation, it attains \textbf{26.13\,dB} PSNR and \textbf{0.844} SSIM, surpassing Retinexformer by 0.97\,dB at similar SSIM with \textbf{26\% fewer parameters}, lower FLOPs, and 4.65\,MB weights.
 
 \textbf{Ablation Study.} Table~\ref{tab:ablation} and Fig.~\ref{fig:qual} ablate each component.
 \emph{Dual-domain synergy:} Adding IMFB, CDAF, and $\mathcal{L}_{\mathrm{f}}$ improves \textbf{A0$\to$A2} by \textbf{+2.58\,dB} in Standard PSNR and +5.06\,dB in GT-mean PSNR while reducing LPIPS by 47.6\%, and improves single-variable \textbf{A1$\to$A3} by \textbf{+1.87\,dB}.
@@ -98,7 +98,7 @@ combining Charbonnier loss ($\epsilon=10^{-6}$), FP32 spectral $\mathcal{L}_{\ma
 
 \input{tables/ablation_summary}
 
-\textbf{Limitations \& Conclusion.} The remaining 3.73\,dB exposure gap stems from limited global brightness context under $256^2$ crops, and near-black regions exhibit mild desaturation; global pooling in PhysEstimator and full-image fine-tuning merit future work. Overall, PhysDual-Retinex validates dual-domain synergy and semi-supervised regularization within 1.19M parameters.
+\textbf{Limitations \& Conclusion.} The remaining 3.73\,dB exposure gap stems from limited global brightness context under $256^2$ crops, and near-black regions exhibit mild desaturation; global pooling and full-image fine-tuning merit future work. Overall, PhysDual-Retinex validates dual-domain synergy and semi-supervised regularization in 1.19M parameters.
 
 {\scriptsize
 \begin{thebibliography}{11}\setlength{\itemsep}{0.25pt}\setlength{\parskip}{0pt}
