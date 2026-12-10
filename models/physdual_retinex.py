@@ -39,6 +39,7 @@ class PhysDualRetinex(nn.Module):
             use_noise_branch=cfg["use_noise_branch"],
             use_fft_branch=cfg["use_fft_branch"],
             use_cdaf=cfg["use_cdaf"],
+            ffn_expansion=cfg.get("ffn_expansion", 2.66),
         )
 
     def forward(self, x: torch.Tensor, return_intermediates: bool = False) -> dict:

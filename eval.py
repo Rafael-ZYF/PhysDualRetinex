@@ -4,7 +4,7 @@ PhysDual-Retinex -- Evaluation Entry Point
 Outputs: per_image.csv & summary.csv, optionally saves enhanced images.
 
 Usage:
-  python eval.py --config configs/base_lol_v1.yaml --weights checkpoints/A3_lol_v1/best.pth
+  python eval.py --config configs/ablation_A4_semi.yaml --weights checkpoints/best.pth
   python eval.py --config ... --smoke-test        # tiny random-data test
   python eval.py --config ... --gt-mean           # Retinexformer protocol (kept separate)
 """

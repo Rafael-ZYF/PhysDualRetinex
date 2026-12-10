@@ -41,7 +41,7 @@ def evaluate_model(model, test_loader, device, gt_mean=False):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--config',      default='configs/base_lol_v1.yaml')
+    parser.add_argument('--config',      default='configs/ablation_A4_semi.yaml')
     parser.add_argument('--weights-dir', default='checkpoints/', help='Root dir to find model weights')
     parser.add_argument('--output',      default='results/baselines_unified.csv')
     parser.add_argument('--device',      default='auto')
@@ -65,20 +65,24 @@ def main():
 
     # Models to evaluate
     model_specs = [
-        ('Zero-DCE',      ZeroDCE(),             os.path.join(args.weights_dir, 'zerodce.pth')),
-        ('SCI',           SCI(),                 os.path.join(args.weights_dir, 'sci.pth')),
-        ('Retinexformer', RetinexformerWrapper(), os.path.join(args.weights_dir, 'retinexformer.pth')),
-        ('Ours (A3)',     PhysDualRetinex(cfg['model']),
-                                                 os.path.join(args.weights_dir, 'A3_lol_v1', 'best.pth')),
+        ('Zero-DCE',             ZeroDCE(),                     os.path.join(args.weights_dir, 'zerodce.pth')),
+        ('SCI',                  SCI(),                         os.path.join(args.weights_dir, 'sci.pth')),
+        ('Retinexformer',        RetinexformerWrapper(),        os.path.join(args.weights_dir, 'retinexformer.pth')),
+        ('PhysDual-Retinex (A4)', PhysDualRetinex(cfg['model']), os.path.join(args.weights_dir, 'best.pth')),
     ]
 
     rows = []
     for name, model, wpath in model_specs:
         print(f"\nEvaluating: {name}")
         if os.path.isfile(wpath):
-            state = torch.load(wpath, map_location='cpu')
-            if 'state_dict' in state: state = state['state_dict']
-            elif 'model' in state:    state = state['model']
+            ckpt = torch.load(wpath, map_location='cpu')
+            state = ckpt.get('state_dict', ckpt.get('model', ckpt)) if isinstance(ckpt, dict) else ckpt
+            state = {k.replace('module.', ''): v for k, v in state.items()}
+            if isinstance(ckpt, dict) and ckpt.get('ema_shadow'):
+                for k, v in ckpt['ema_shadow'].items():
+                    k_clean = k.replace('module.', '')
+                    if k_clean in state:
+                        state[k_clean] = v
             try: model.load_state_dict(state, strict=False)
             except Exception as e:   print(f"  Warning loading weights: {e}")
         else:

@@ -16,20 +16,20 @@ Student: Yafei ZHANG (ID: 50064941)
 | LOL-v1 Standard (`eval15`) | **22.40 dB** PSNR / **0.825** SSIM / **0.143** LPIPS |
 | LOL-v1 GT-mean (`eval15`) | **26.13 dB** PSNR / **0.844** SSIM |
 | Training data | LOL-v1 (485 paired) + DICM & LIME (74 unlabeled dark images) |
-| Final 2-page report | `50064941-Yafei Zhang-HW3.pdf` (submitted alongside the code zip) / [`overleaf/report.pdf`](overleaf/report.pdf) (on GitHub) |
+| Final 2-page report | `50064941-Yafei-ZHANG-HW3.pdf` (submitted alongside the code zip) / [`overleaf/report.pdf`](overleaf/report.pdf) (on GitHub) |
 | Full GitHub repository | <https://github.com/Rafael-ZYF/PhysDualRetinex> |
 
 ---
 
 ## 1. Quick Verification for TA (No Dataset Download Required)
 
-Both the submitted zip (`50064941-Yafei Zhang-HW3.zip`) and the GitHub repository include the release checkpoint (`checkpoints/best.pth`) and three sample low-light images (`demo_images/`). You can verify inference and the full codebase in under 2 minutes without downloading any dataset:
+Both the submitted zip (`50064941-Yafei-ZHANG-HW3.zip`) and the GitHub repository include the release checkpoint (`checkpoints/best.pth`) and three sample low-light images (`demo_images/`). You can verify inference and the full codebase in under 2 minutes without downloading any dataset:
 
 ```bash
 # 1. Enter project directory
 #    Option A — from the submitted zip:
-unzip "50064941-Yafei Zhang-HW3.zip"
-cd "50064941-Yafei Zhang-HW3"
+unzip 50064941-Yafei-ZHANG-HW3.zip
+cd 50064941-Yafei-ZHANG-HW3
 #    Option B — or clone the full GitHub repository:
 # git clone https://github.com/Rafael-ZYF/PhysDualRetinex.git && cd PhysDualRetinex
 
@@ -206,9 +206,9 @@ python scripts/visualize_training.py --config configs/ablation_A4_semi.yaml
 
 ---
 
-## 6. Archived Results & Report
+## 6. Archived Results & Report (GitHub Repository)
 
-All RTX 4090 ablation results (`A0`, `A1`, `A2`, `A3`, `A3_seed42`, `A4`) and the compiled 2-page report are archived in the repository:
+All RTX 4090 ablation results (`A0`, `A1`, `A2`, `A3`, `A3_seed42`, `A4`) and the compiled 2-page report are archived in the [GitHub repository](https://github.com/Rafael-ZYF/PhysDualRetinex) (excluded from the email code zip to keep the submission compact and code-only):
 
 - **Summary CSV:** [`results/ablation_summary.csv`](results/ablation_summary.csv)
 - **Per-ablation checkpoints:** `checkpoints/ablation_*/best.pth` (`history.csv`, `config.yaml`, `environment.json`)
@@ -225,12 +225,14 @@ python scripts/export_latex_tables.py
 
 ## 7. Repository Structure
 
+> Items marked *(GitHub only)* are archived on GitHub and intentionally omitted from the email code zip (`50064941-Yafei-ZHANG-HW3.zip`).
+
 ```
 PhysDualRetinex/
-├── checkpoints/        best.pth (4.65 MB A4 EMA release) + ablation_A0..A4/ (+ A3_seed42/)
+├── checkpoints/        best.pth (4.65 MB A4 EMA release) + ablation_A0..A4/ (GitHub only)
 ├── configs/            YAML experiment configs (base_lol_v1 + ablation A0–A4)
 ├── data/
-│   └── unlabeled_dark/ 74 disjoint DICM + LIME dark images (pre-bundled for A4)
+│   └── unlabeled_dark/ 74 disjoint DICM + LIME dark images (GitHub only; for A4 retraining)
 ├── demo_images/        3 sample LOL-v1 low-light images for quick TA inference
 ├── models/             PhysDualRetinex (PhysEstimator, INDDBlock) + baseline implementations
 ├── losses/             PhysDualLoss (Charbonnier, FP32 spectral, SSIM, noise, TV, semi-sup)
@@ -238,10 +240,10 @@ PhysDualRetinex/
 ├── utils/              metrics (PSNR/SSIM/LPIPS), visualization, DDP utilities, seeding
 ├── scripts/            dataset download/check, training launchers, visualization, table export
 ├── tests/              test_smoke.py (7 checks) + test_training_visualization.py
-├── results/            ablation_summary.csv + ablation_A0..A4/ metrics, curves & comparisons
-├── logs/               ablations/ training logs (A0–A4 + A3_seed42)
-├── overleaf/           main.tex (2-page report) + figures/ + tables/ + report.pdf
-├── docs/               Chinese project walkthrough document
+├── results/            ablation_summary.csv + ablation_A0..A4/ (GitHub only)
+├── logs/               ablations/ training logs A0–A4 + A3_seed42 (GitHub only)
+├── overleaf/           main.tex + figures/ + tables/ + report.pdf (GitHub only; PDF submitted separately)
+├── docs/               Chinese project walkthrough document (GitHub only)
 ├── train.py            training entry point (single-GPU / DDP / AMP / EMA)
 ├── eval.py             evaluation entry point (Standard & GT-mean metrics)
 ├── infer.py            TA quick inference & physics visualization script

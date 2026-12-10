@@ -235,6 +235,7 @@ class INDDBlock(nn.Module):
         use_noise_branch: bool = True,
         use_fft_branch: bool = True,
         use_cdaf: bool = True,
+        ffn_expansion: float = 2.66,
     ):
         super().__init__()
         self.use_fft_branch = use_fft_branch
@@ -249,7 +250,7 @@ class INDDBlock(nn.Module):
             self.spa_proj = nn.Conv2d(channels, channels, 1)
 
         self.norm2 = ChannelLayerNorm(channels)
-        self.gdfn = GDFN(channels)
+        self.gdfn = GDFN(channels, ffn_expansion_factor=ffn_expansion)
 
     def forward(
         self,
@@ -295,6 +296,7 @@ class DualDomainNet(nn.Module):
         use_noise_branch: bool = True,
         use_fft_branch: bool = True,
         use_cdaf: bool = True,
+        ffn_expansion: float = 2.66,
     ):
         super().__init__()
         C = list(channels_list)
@@ -311,7 +313,8 @@ class DualDomainNet(nn.Module):
                     [
                         INDDBlock(
                             C[lvl], feat_channels,
-                            use_noise_branch, use_fft_branch, use_cdaf
+                            use_noise_branch, use_fft_branch, use_cdaf,
+                            ffn_expansion=ffn_expansion,
                         )
                         for _ in range(num_blocks[lvl])
                     ]
@@ -337,7 +340,8 @@ class DualDomainNet(nn.Module):
                     [
                         INDDBlock(
                             C[lvl], feat_channels,
-                            use_noise_branch, use_fft_branch, use_cdaf
+                            use_noise_branch, use_fft_branch, use_cdaf,
+                            ffn_expansion=ffn_expansion,
                         )
                         for _ in range(num_blocks[lvl])
                     ]

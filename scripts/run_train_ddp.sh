@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Multi-GPU DDP training launcher
-# Usage: bash scripts/run_train_ddp.sh --config configs/base_lol_v1.yaml --gpus 0,1,2
+# Usage: bash scripts/run_train_ddp.sh --config configs/ablation_A4_semi.yaml --gpus 0,1
 set -euo pipefail
 
 CONFIG=""
@@ -19,7 +19,8 @@ done
 [[ -z "$CONFIG" ]] && { echo "Usage: $0 --config CONFIG [--gpus GPU_IDS] [--resume PATH]"; exit 1; }
 
 # Count GPUs
-NPROC=$(echo "$GPUS" | tr ',' '\n' | wc -l | tr -d ' ')
+NPROC=$(echo "$GPUS" | tr ',' '
+' | wc -l | tr -d ' ')
 echo "▶ DDP training on $NPROC GPU(s): $GPUS"
 echo "  Config: $CONFIG"
 

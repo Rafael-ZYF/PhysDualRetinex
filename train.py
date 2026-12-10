@@ -4,10 +4,10 @@ PhysDual-Retinex -- Training Entry Point
 Supports: single-GPU, torchrun DDP, bf16/fp32 AMP, EMA, resume, --smoke-test.
 
 Usage:
-  Single-GPU:  CUDA_VISIBLE_DEVICES=0 python train.py --config configs/ablation_A3_full.yaml
+  Single-GPU:  CUDA_VISIBLE_DEVICES=0 python train.py --config configs/ablation_A4_semi.yaml
   DDP:         CUDA_VISIBLE_DEVICES=0,1 torchrun --nproc_per_node=2 train.py --config ...
-  Smoke test:  python train.py --config configs/ablation_A3_full.yaml --smoke-test
-  Resume:      python train.py --config ... --resume checkpoints/A3_lol_v1/latest.pth
+  Smoke test:  python train.py --config configs/ablation_A4_semi.yaml --smoke-test
+  Resume:      python train.py --config ... --resume checkpoints/ablation_A4/latest.pth
 """
 import os, sys, argparse, json, math, time, csv, gc, subprocess
 from pathlib import Path

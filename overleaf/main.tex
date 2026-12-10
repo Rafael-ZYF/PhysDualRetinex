@@ -94,7 +94,7 @@ combining Charbonnier loss ($\epsilon=10^{-6}$), FP32 spectral $\mathcal{L}_{\ma
 \textbf{Ablation Study.} Table~\ref{tab:ablation} and Fig.~\ref{fig:qual} ablate each component.
 \emph{Dual-domain synergy:} Adding IMFB, CDAF, and $\mathcal{L}_{\mathrm{f}}$ improves \textbf{A0$\to$A2} by \textbf{+2.58\,dB} in Standard PSNR and +5.06\,dB in GT-mean PSNR while reducing LPIPS by 47.6\%, and improves single-variable \textbf{A1$\to$A3} by \textbf{+1.87\,dB}.
 \emph{Noise branch trade-off:} Adding NGSB in \textbf{A0$\to$A1} raises SSIM by +0.082 and removes blotchy wall noise. Under paired supervision alone, however, \textbf{A3} slightly trails \textbf{A2} across both seeds because $E_{\mathrm{hf}}$ also responds to sharp edges in Fig.~\ref{fig:qual} and the extra capacity overfits 485 pairs earlier, peaking at epochs 150--240 before declining to 20.34\,dB versus A2 at epoch 310.
-\emph{Semi-supervised regularization:} To mitigate this, adding 74 DICM and LIME images in \textbf{A4} stabilizes late training, peaking at \textbf{22.40\,dB} at epoch 290 and remaining above 22.0\,dB through epoch 400. Thus, A4 gains \textbf{+0.71\,dB} over A3, reduces the exposure gap from 4.42--4.86 to \textbf{3.73\,dB}, and makes $M_N$ an effective regularizer.
+\emph{Semi-supervised regularization:} To mitigate this, adding 74 DICM and LIME images in \textbf{A4} stabilizes late training, peaking at \textbf{22.40\,dB} at epoch 290 and finishing at 22.08\,dB at epoch 400. Thus, A4 gains \textbf{+0.71\,dB} over A3, reduces the exposure gap from 4.42--4.86 to \textbf{3.73\,dB}, and makes $M_N$ an effective regularizer.
 
 \input{tables/ablation_summary}
 

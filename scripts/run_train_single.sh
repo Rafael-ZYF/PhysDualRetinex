@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Single-GPU training launcher
-# Usage: bash scripts/run_train_single.sh --config configs/base_lol_v1.yaml [--resume PATH]
+# Usage: bash scripts/run_train_single.sh --config configs/ablation_A4_semi.yaml [--gpu 0] [--resume PATH]
 set -euo pipefail
 
 CONFIG=""

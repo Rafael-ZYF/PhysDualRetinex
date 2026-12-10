@@ -84,8 +84,10 @@ def main():
     parser.add_argument('--device',     default='auto', help='auto | cuda | cpu | mps')
     parser.add_argument('--save-phys',  action='store_true',
                         help='Save physics intermediate visualizations (L_bar, M_N, I_lu)')
-    parser.add_argument('--save-compare', action='store_true',
-                        help='Save side-by-side comparison image (Low vs Enhanced)')
+    parser.add_argument('--save-compare', dest='save_compare', action='store_true', default=True,
+                        help='Save side-by-side comparison image (enabled by default)')
+    parser.add_argument('--no-compare', dest='save_compare', action='store_false',
+                        help='Disable saving side-by-side comparison images')
     args = parser.parse_args()
 
     set_seed(42)
@@ -211,8 +213,8 @@ def main():
             out_path = os.path.join(args.output, f"{stem}_enhanced.png")
             save_image(out, out_path)
 
-            # Save side-by-side comparison (optional)
-            if args.save_compare or True:  # always save compare
+            # Save side-by-side comparison (enabled by default; disable via --no-compare)
+            if args.save_compare:
                 cmp_path = os.path.join(args.output, f"{stem}_compare.png")
                 save_comparison(img_t, out, None, cmp_path)
 
