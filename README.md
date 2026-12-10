@@ -16,7 +16,7 @@ Student: Yafei ZHANG (ID: 50064941)
 | LOL-v1 Standard (`eval15`) | **22.40 dB** PSNR / **0.825** SSIM / **0.143** LPIPS |
 | LOL-v1 GT-mean (`eval15`) | **26.13 dB** PSNR / **0.844** SSIM |
 | Training data | LOL-v1 (485 paired) + DICM & LIME (74 unlabeled dark images) |
-| Final 2-page report | `50064941-Yafei Zhang-HW3.pdf` (in submission zip) / [`overleaf/report.pdf`](overleaf/report.pdf) (on GitHub) |
+| Final 2-page report | `50064941-Yafei Zhang-HW3.pdf` (submitted alongside the code zip) / [`overleaf/report.pdf`](overleaf/report.pdf) (on GitHub) |
 | Full GitHub repository | <https://github.com/Rafael-ZYF/PhysDualRetinex> |
 
 ---
