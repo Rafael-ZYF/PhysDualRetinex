@@ -16,25 +16,29 @@ Student: Yafei ZHANG (ID: 50064941)
 | LOL-v1 Standard (`eval15`) | **22.40 dB** PSNR / **0.825** SSIM / **0.143** LPIPS |
 | LOL-v1 GT-mean (`eval15`) | **26.13 dB** PSNR / **0.844** SSIM |
 | Training data | LOL-v1 (485 paired) + DICM & LIME (74 unlabeled dark images) |
-| Final 2-page report | [`overleaf/report.pdf`](overleaf/report.pdf) |
+| Final 2-page report | `50064941-Yafei Zhang-HW3.pdf` (in submission zip) / [`overleaf/report.pdf`](overleaf/report.pdf) (on GitHub) |
+| Full GitHub repository | <https://github.com/Rafael-ZYF/PhysDualRetinex> |
 
 ---
 
 ## 1. Quick Verification for TA (No Dataset Download Required)
 
-The repository already includes the release checkpoint (`checkpoints/best.pth`), three sample low-light images (`demo_images/`), and the 74 unlabeled dark images (`data/unlabeled_dark/`). You can verify inference and the full codebase in under 2 minutes without downloading LOL-v1:
+Both the submitted zip (`50064941-Yafei Zhang-HW3.zip`) and the GitHub repository include the release checkpoint (`checkpoints/best.pth`) and three sample low-light images (`demo_images/`). You can verify inference and the full codebase in under 2 minutes without downloading any dataset:
 
 ```bash
-# 1. Clone repository
-git clone https://github.com/Rafael-ZYF/PhysDualRetinex.git
-cd PhysDualRetinex
+# 1. Enter project directory
+#    Option A — from the submitted zip:
+unzip "50064941-Yafei Zhang-HW3.zip"
+cd "50064941-Yafei Zhang-HW3"
+#    Option B — or clone the full GitHub repository:
+# git clone https://github.com/Rafael-ZYF/PhysDualRetinex.git && cd PhysDualRetinex
 
-# 2. Create environment & install dependencies (see Section 2 for GPU wheel)
+# 2. Create environment & install dependencies (see Section 2 for GPU/CPU wheel)
 conda create -n physdual python=3.12 -y && conda activate physdual
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121  # CPU-only: use /whl/cpu
 pip install -r requirements.txt
 
-# 3. Run inference on sample low-light images (or replace --input with any image/folder)
+# 3. Run inference on sample low-light images (or replace --input with any image or folder)
 python infer.py \
   --input   demo_images/ \
   --weights checkpoints/best.pth \
@@ -46,10 +50,15 @@ python infer.py \
 python tests/test_smoke.py
 ```
 
-**Expected verification outputs:**
-- `infer.py` loads `checkpoints/best.pth` with `missing=0, unexpected=0`, automatically selects `cuda → mps → cpu`, and writes enhanced outputs (`*_enhanced.png`), side-by-side comparisons (`*_compare.png`), physics maps (`phys_vis/*_phys.png`: illumination gain $\bar{L}$, noise map $M_N$, pre-illuminated $I_{\mathrm{lu}}$), and `infer_meta.json` into `outputs/`.
-- `infer.py` reads the model configuration directly from the checkpoint, so **no `--config` flag is needed** when using `checkpoints/best.pth`. You may also point `--input` to a single image file or any custom folder of low-light images.
-- `tests/test_smoke.py` runs 7 automated checks (~20 s on GPU / ~90 s on CPU): A0–A4 parameter & FLOPs checks, multi-resolution forward/backward (`256²`, `400×600`, odd `401×599`), AMP/FP32 FFT safety, 2-step A3/A4 training + resume, `eval.py` + `infer.py` pipeline, visualization/table export, and syntax checks. Expected final line: `All 7 smoke tests PASSED.`
+**How to verify on your own test images:**
+- Replace `--input demo_images/` with a single image file (e.g., `--input /path/to/dark.png`) or a directory of images (`--input /path/to/test_folder/`). Supported formats: `.png`, `.jpg`, `.jpeg`, `.bmp`, `.tif`, `.tiff`, `.webp`, arbitrary image resolutions (including odd/non-power-of-two sizes).
+- `infer.py` loads `checkpoints/best.pth` with `missing=0, unexpected=0`, automatically selects `cuda → mps → cpu`, and reads the model configuration directly from the checkpoint (**no `--config` flag needed**).
+- Outputs written to `outputs/`:
+  - `*_enhanced.png`: enhanced RGB image
+  - `*_compare.png`: side-by-side low-light vs. enhanced comparison
+  - `phys_vis/*_phys.png`: physics maps (illumination gain $\bar{L}$, noise confidence $M_N$, pre-illuminated $I_{\mathrm{lu}}$)
+  - `infer_meta.json`: device info, parameter count, and per-image runtime
+- `tests/test_smoke.py` runs 7 automated checks (~20 s on GPU / ~90 s on CPU): A0–A4 parameter & FLOPs checks, multi-resolution forward/backward (`256²`, `400×600`, odd `401×599`), AMP/FP32 FFT safety, 2-step A3/A4 synthetic training + checkpoint resume, `eval.py` + `infer.py` end-to-end, visualization/table export, and static syntax checks. Expected final line: `All 7 smoke tests PASSED.`
 
 ---
 
@@ -90,7 +99,7 @@ python -c "import torch; print(torch.__version__, 'CUDA:', torch.cuda.is_availab
 
 ## 3. Dataset Preparation (Required Only for Full Evaluation / Training)
 
-> **Note:** The 74 disjoint unlabeled dark images from DICM and LIME (`data/unlabeled_dark/`) used by the semi-supervised **A4** model are **already included** in this repository. Only **LOL-v1** needs to be downloaded for full `eval15` evaluation or retraining.
+> **Note:** The 74 disjoint unlabeled dark images from DICM and LIME (`data/unlabeled_dark/`) used to retrain the semi-supervised **A4** model are pre-bundled in the [GitHub repository](https://github.com/Rafael-ZYF/PhysDualRetinex) (omitted from the email zip to keep attachment size compact). For full `eval15` evaluation of `checkpoints/best.pth` or retraining supervised variants A0–A3, only **LOL-v1** is needed.
 
 ### Option A — Automatic Download (Recommended)
 
